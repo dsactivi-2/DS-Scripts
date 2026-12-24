@@ -1,0 +1,38 @@
+# AGENTS.md – DS-Scripts
+
+Verbindliche Arbeitsregeln für Coding-Agents in diesem Repository.
+
+## Ziel des Repos
+
+`DS-Scripts` ist Denis’ zentrale Sammlung für eigene Skripte, Userscripts und Automatisierungen. Alles soll an einem Ort liegen, versioniert, auf GitHub gesichert und verständlich dokumentiert sein.
+
+## Grundregeln
+
+- **Sprache:** Deutsch in Doku und Erklärungen; Code-Bezeichner und Commit-Typen englisch.
+- **Ein Skript pro Datei** mit sprechendem Namen und passendem Unterordner (`userscripts/`, später z. B. `shell/`, `python/`, `automation/`).
+- **Doku ist Pflicht:** Jedes Skript braucht eine eigene Seite unter `docs/` mit:
+  - Zweck und was es tut
+  - Installation/Voraussetzungen
+  - Bedienung/Beispiele
+  - Grenzen, Risiken, Rücknahme
+  - Stand/Version
+- **README aktualisieren:** neue Skripte in der Tabelle in `README.md` eintragen.
+- **Keine Secrets:** keine Tokens, Passwörter, API-Keys, `.env`-Werte, privaten Schlüssel oder echten personenbezogenen Daten im Repo. Nur Platzhalter wie `<TOKEN>` verwenden.
+- **Keine destruktiven Annahmen:** Skripte, die löschen, deployen, pushen oder veröffentlichen, müssen das ausdrücklich sagen und eine Bestätigung/Trockenlauf-Möglichkeit haben.
+- **Fremde Abhängigkeiten:** nur mit Begründung; bevorzugt Standardbibliothek bzw. ohnehin vorhandene Werkzeuge.
+- **Bestehende Skripte nicht still überschreiben:** Änderungen nachvollziehbar committen; Breaking Changes in `CHANGELOG.md` nennen.
+- **Offene Fragen zuerst klären:** bei unklarem Umfang oder Verhalten fragen, bevor umgesetzt wird.
+
+## Arbeitsablauf
+
+1. Prüfen, ob das Skript schon existiert und wohin es gehört.
+2. Skript anlegen/ändern, Doku unter `docs/` anlegen/ändern, `README.md` und `CHANGELOG.md` nachziehen.
+3. Test/Syntaxprüfung ausführen (z. B. `node --check` bei Userscripts/JavaScript, `bash -n` bei Shell-Skripten).
+4. Commit im Format `<type>: <kurze Beschreibung>` (z. B. `feat: neues Userscript ...`, `fix: ...`, `docs: ...`).
+5. Auf `main` pushen (kein Force-Push).
+
+## Sicherheit
+
+- Keine Zugangsdaten ausgeben oder committen.
+- Userscripte laufen im Browser mit Zugriff auf Seiteninhalte; Berechtigungen (`@match`, `@grant`) so klein wie möglich halten.
+- Netzwerkaufrufe und DOM-Änderungen nur, soweit für den Zweck nötig.
