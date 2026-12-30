@@ -1,0 +1,15 @@
+# DevOps-Agent 1.0.0
+
+Im DS-Scripts-Checkout den lokalen Marktplatz mit `codex plugin marketplace add .` registrieren und `codex plugin add ds-devops@ds-wizards-catalog` ausführen. In Claude Code funktioniert `claude --plugin-dir ./plugins/ds-devops`. Im Chat etwa sagen „Plane die Absicherung meines Ubuntu-Servers. Er läuft über SSH und betreibt PostgreSQL.“ Der Agent fragt nach den tatsächlichen Netzen, Datenquellen, Rollen und Wiederherstellungszielen.
+
+| Werkzeug | Bedienung im Plugin-Verzeichnis | Wirkung |
+|---|---|---|
+| Host-Assistent | `python3 tools/host.py --help` | Ubuntu mit systemd. Zeigt UFW-Regeln, Journal-Grenzen, Updatepolitik und optional Fail2ban. Erst --apply installiert und konfiguriert. |
+| Restic-Sicherung | `bash shell/backup.sh` | Führt mit vorbereitetem Ziel sofort eine Sicherung aus. Optionen, konsistente Datenbankexporte und Rücksicherung stehen im Betriebswissen. |
+| Sicherungszeitplan | `bash shell/schedule.sh plan` | Täglichen systemd-Timer planen. apply führt eine erste Sicherung aus. |
+| Snapshot | `bash shell/snapshot.sh k3s` | Zeigt die etcd-Snapshot-Aktion. Für Btrfs Quelle und neuen Zielpfad übergeben. --apply führt sie aus. |
+| Cluster | `bash shell/cluster.sh k3s first /etc/rancher/k3s/config.yaml` | Vorschau für die erste Control Plane. control und worker dienen dem Beitritt. kubeadm wird mit einer nativen Konfiguration unterstützt. |
+
+Für Änderungen am Host aktuelle Konfiguration sichern, funktionierenden Konsolenzugang prüfen und aus einer zweiten Sitzung testen. Eine unpassende Firewallregel lässt sich aus der Rettungskonsole zurücknehmen. Geänderte Drop-ins unter /etc aus der vorherigen Sicherung wiederherstellen und betroffene Dienste prüfen. Clusterbeitritt und Wiederherstellung immer am passenden Ziel validieren. Nach einer Teilinstallation die Diagnose und den bestehenden Zustand prüfen.
+
+[Betriebswissen und Backup-Profil](../plugins/ds-devops/knowledge/betrieb.md) · [Clusteraufbau](../plugins/ds-devops/knowledge/cluster.md)

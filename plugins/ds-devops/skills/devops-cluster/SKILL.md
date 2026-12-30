@@ -1,0 +1,59 @@
+---
+name: devops-cluster
+description: Bei Aufbau von K3s oder Kubernetes mit kubeadm, mehreren Control Planes und Workern.
+---
+Zuerst K3s oder kubeadm, konkrete unterstützte Version, Anzahl und Rolle der Knoten, Betriebssystem, private Adressen, CNI, API-Endpunkt, Storage und Upgradefenster klären. Für HA drei Control-Plane-Knoten über Fehlerdomänen verteilen und einen stabilen API-Endpunkt bereitstellen. Die API auf die berechtigten Netze begrenzen. Keine produktiven Zugangsdaten im Chat.
+
+Folge ../../knowledge/cluster.md. ../../shell/cluster.sh zeigt einen Bootstrap-/Beitrittsplan. Je Host die native Konfiguration überprüfen. Zuerst den initialen Server, danach weitere Control Planes einzeln, zuletzt Worker bereitstellen. Für jeden Schritt Bereitschaft prüfen. Abschließend DNS-Auflösung, Netzwerk zwischen Pods auf unterschiedlichen Workern, Storage, Dienste und einen Wiederanlauf testen. Upgrade immer mit geprüftem etcd-Backup starten.
+
+<!-- repo-inventar:start -->
+## Inventar aus Git
+
+- `.github/workflows/inventory.yml`
+- `.github/workflows/project-verification.yml`
+- `automation/agent_wizard.py`
+- `automation/repo_wizard.py`
+- `automation/voice_template/Dockerfile`
+- `automation/voice_template/agent.py`
+- `automation/voice_template/requirements.txt`
+- `automation/wizard.py`
+- `automation/wizard_common.py`
+- `plugins/ds-devops/.claude-plugin/plugin.json`
+- `plugins/ds-devops/.codex-plugin/plugin.json`
+- `plugins/ds-devops/agents/devops.md`
+- `plugins/ds-devops/knowledge/betrieb.md`
+- `plugins/ds-devops/knowledge/cluster.md`
+- `plugins/ds-devops/shell/backup.sh`
+- `plugins/ds-devops/shell/cluster.sh`
+- `plugins/ds-devops/shell/schedule.sh`
+- `plugins/ds-devops/shell/snapshot.sh`
+- `plugins/ds-devops/skills/devops-backup/SKILL.md`
+- `plugins/ds-devops/skills/devops-cluster/SKILL.md`
+- `plugins/ds-devops/skills/devops-host/SKILL.md`
+- `plugins/ds-devops/tools/host.py`
+- `plugins/ds-engineering/.claude-plugin/plugin.json`
+- `plugins/ds-engineering/.codex-plugin/plugin.json`
+- `plugins/ds-engineering/agents/engineering.md`
+- `plugins/ds-engineering/knowledge/betrieb.md`
+- `plugins/ds-engineering/skills/engineering-development/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init-update/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-plugin/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-server/SKILL.md`
+- `plugins/ds-engineering/tools/engineering.py`
+- `plugins/ds-engineering/tools/project_plan.py`
+- `plugins/ds-wizards/.claude-plugin/plugin.json`
+- `plugins/ds-wizards/.codex-plugin/plugin.json`
+- `plugins/ds-wizards/scripts/check.sh`
+- `plugins/ds-wizards/skills/ds-wizards/SKILL.md`
+- `scripts/requirements.txt`
+- `scripts/sync_repo.py`
+- `scripts/validate_automation.py`
+- `tests/test_devops.py`
+- `tests/test_engineering_tools.py`
+- `tests/test_inventory.py`
+- `tests/test_livekit_runtime.py`
+- `tests/test_project_plan.py`
+- `tests/test_wizards.py`
+- `userscripts/github-oc-autocomplete.user.js`
+<!-- repo-inventar:ende -->

@@ -21,6 +21,19 @@ Für Server-Neubau oder mehrere Hosts die vorhandene Infrastrukturdeklaration de
 - `automation/voice_template/requirements.txt`
 - `automation/wizard.py`
 - `automation/wizard_common.py`
+- `plugins/ds-devops/.claude-plugin/plugin.json`
+- `plugins/ds-devops/.codex-plugin/plugin.json`
+- `plugins/ds-devops/agents/devops.md`
+- `plugins/ds-devops/knowledge/betrieb.md`
+- `plugins/ds-devops/knowledge/cluster.md`
+- `plugins/ds-devops/shell/backup.sh`
+- `plugins/ds-devops/shell/cluster.sh`
+- `plugins/ds-devops/shell/schedule.sh`
+- `plugins/ds-devops/shell/snapshot.sh`
+- `plugins/ds-devops/skills/devops-backup/SKILL.md`
+- `plugins/ds-devops/skills/devops-cluster/SKILL.md`
+- `plugins/ds-devops/skills/devops-host/SKILL.md`
+- `plugins/ds-devops/tools/host.py`
 - `plugins/ds-engineering/.claude-plugin/plugin.json`
 - `plugins/ds-engineering/.codex-plugin/plugin.json`
 - `plugins/ds-engineering/agents/engineering.md`
@@ -39,6 +52,7 @@ Für Server-Neubau oder mehrere Hosts die vorhandene Infrastrukturdeklaration de
 - `scripts/requirements.txt`
 - `scripts/sync_repo.py`
 - `scripts/validate_automation.py`
+- `tests/test_devops.py`
 - `tests/test_engineering_tools.py`
 - `tests/test_inventory.py`
 - `tests/test_livekit_runtime.py`

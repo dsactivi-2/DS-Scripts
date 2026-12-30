@@ -23,3 +23,7 @@ Drei installierbare Skills, Plugin-Prüfung, lokale Serverinventur, systemd-Gene
 ## Engineering-Agent 1.1.0
 
 Geführte Projektplanung und Updates mit Architekturentscheidungen, lokalem Issue-Tracker und versionierten Planungsständen.
+
+## DevOps-Agent 1.0.0
+
+Entwicklungsplugin für Ubuntu, Restic, Datenbankexporte, Snapshots sowie K3s- und kubeadm-Knoten. Der Repo-Wizard übernimmt den Inventarabgleich für neue Projekte.

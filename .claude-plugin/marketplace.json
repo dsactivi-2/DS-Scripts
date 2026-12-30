@@ -5,6 +5,10 @@
   },
   "plugins": [
     {
+      "name": "ds-devops",
+      "source": "./plugins/ds-devops"
+    },
+    {
       "name": "ds-engineering",
       "source": "./plugins/ds-engineering"
     },

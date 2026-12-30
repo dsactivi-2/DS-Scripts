@@ -159,6 +159,18 @@ def main():
                         ),
                         file=f,
                     )
+            inventory_files = ["scripts/sync_repo.py", ".github/workflows/inventory.yml"]
+            source_root = Path(__file__).resolve().parents[1]
+            for rel in inventory_files:
+                path = target / rel
+                if any(parent.is_symlink() for parent in path.parents):
+                    raise ValueError(f"Unsicheres Inventarziel: {rel}")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("xb") as f:
+                    f.write((source_root / rel).read_bytes())
+            if not (target / "README.md").exists():
+                with (target / "README.md").open("x") as f:
+                    print("# " + repo.split("/")[-1], file=f)
             with (target / ".github/project-test.sh").open("x") as f:
                 print("set -euo pipefail", test, sep="\n", file=f)
             marker = target / ".github/ds-wizard.json"
@@ -170,6 +182,8 @@ def main():
                     "add",
                     "--",
                     *FILES.values(),
+                    *inventory_files,
+                    "README.md",
                     ".github/project-test.sh",
                     ".github/ds-wizard.json",
                 ],
