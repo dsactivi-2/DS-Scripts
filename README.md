@@ -34,3 +34,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 3. Dokumentation unter `docs/<skriptname>.md` anlegen und in der Tabelle oben verlinken.
 4. Syntax/Test ausführen und Ergebnis notieren.
 5. Commit mit Conventional Commit (`feat:`, `fix:`, `docs:`, `chore:`) und Push nach `main`.
+
+## Downloads und Übergabe
+
+[ZIP-Pakete und Prüfsummen](https://github.com/dsactivi-2/DS-Scripts/tree/main/downloads) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)

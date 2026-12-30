@@ -26,6 +26,11 @@
    Betriebsüberwachung und Wiederherstellungsweg provisionieren.
 
 Die neuen Wizards wurden ohne Änderung bestehender Produktionsagenten entwickelt.
-Der separate Agenten-Hub für Ticket-Triage, Coding, Review und Dokumentation liegt
-im Workspace unter agent-workflows (lokaler Tag v1). Die Dinko-PRs zur CI und
-Dokumentpflege sind eigene Vorhaben. Ein accountweiter Rollout ist offen.
+
+## Gesicherte Quellen für die nächste Sitzung
+
+- [Agenten-Inventar und Bedienung](https://github.com/dsactivi-2/my_workflows/blob/hub-v1/HUB.md) und [Aufrufvorlage für Projekte](https://github.com/dsactivi-2/my_workflows/blob/hub-v1/examples/pull-request.yml) liegen unter dem veröffentlichten Git-Tag `hub-v1`. Für die Übernahme auf main besteht [PR 5](https://github.com/dsactivi-2/my_workflows/pull/5); dort gilt der Pflichtcheck „Prüfungen (Mac)“.
+- [Wizards und Startmenü](wizard.md) liegen auf main in DS-Scripts. Start im Projektordner: `python3 automation/wizard.py`.
+- Die ZIP-Pakete und SHA-256-Prüfsummen zum Herunterladen liegen im [Downloadordner](https://github.com/dsactivi-2/DS-Scripts/tree/main/downloads).
+- Die projektspezifischen Änderungen sind separat gesichert: [Renovate #20](https://github.com/dsactivi-2/Dinko_pet_13_hormoni/pull/20), [CI und Ruleset #21](https://github.com/dsactivi-2/Dinko_pet_13_hormoni/pull/21) sowie [Dokumentpflege, Ablaufberichte und Simulation #22](https://github.com/dsactivi-2/Dinko_pet_13_hormoni/pull/22).
+- Nächster Arbeitsschritt nach der Kontextkomprimierung: Pflichtchecks von PR 5 ansehen, danach ein Pilot-Repository und ein LiveKit-Stagingziel benennen. Der weitere Plan für Ticketfreigabe, automatische Agentenzuteilung, Merge und Betrieb steht im Hub-Inventar unter „Ausbau bis zum Betrieb“.
