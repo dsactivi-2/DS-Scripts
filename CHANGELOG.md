@@ -27,3 +27,7 @@ Geführte Projektplanung und Updates mit Architekturentscheidungen, lokalem Issu
 ## DevOps-Agent 1.0.0
 
 Entwicklungsplugin für Ubuntu, Restic, Datenbankexporte, Snapshots sowie K3s- und kubeadm-Knoten. Der Repo-Wizard übernimmt den Inventarabgleich für neue Projekte.
+
+## Rollenabhängige Gesprächslage
+
+Der Agenten-Wizard unterstützt die Rollen Verkauf, Support und Recruiting mit voice-hormones 0.3.1. Bestehende Profile ohne Rollenwahl starten wie bisher.

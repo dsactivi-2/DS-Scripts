@@ -9,7 +9,7 @@ Benötigt werden Git, Bash und Python 3.13. Befehle im Projektverzeichnis ausfü
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r automation/voice_template/requirements.txt
+python -m pip install -r automation/voice_template/requirements.txt automation/voice_template/voice_hormones-0.3.1-py3-none-any.whl
 bash plugins/ds-wizards/scripts/check.sh
 ```
 

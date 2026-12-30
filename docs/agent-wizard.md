@@ -46,3 +46,9 @@ Die Provisionierung eines LiveKit-Servers samt DNS/TLS ist ein eigener Auftrag.
 Fehler erscheinen mit Ursache und Exitcode im Terminal. Das private Ereignislog
 liegt standardmäßig unter ~/.ds-wizard/events.jsonl. Das Entfernen lokaler Builds
 beendet keinen bereits bei LiveKit laufenden Agenten.
+
+## Gesprächslage pro Agent
+
+Beim Anlegen oder Bearbeiten mit `--gespraechsrolle verkauf`, `support` oder `recruiting` das deutsche Fachprofil auswählen. Ohne Angabe bleibt bei bestehenden Profilen die bisherige Einstellung erhalten. Mit `aus` entsteht ein Worker ohne Hormon-Tool. Im Interview erscheint die gleiche Auswahl. Die Rolle steuert Hinweise zur Gesprächsführung. Persona, Produktwissen, erlaubte Aktionen und Anrede weiterhin im jeweiligen Agentenprofil festlegen. Support benötigt zusätzlich seine eigenen freigegebenen Problemlösungen oder Eskalationswege. Jeder Anruf startet mit einem eigenen Zustand.
+
+Der Build enthält bei aktivierter Rolle das private Runtime-Wheel 0.3.1 aus dsactivi-2/voice-hormones (8fd13d6). Der Build-Hash schließt die Wheel-Datei ein. Entwicklungsberater und Skills werden nicht in den Worker kopiert.

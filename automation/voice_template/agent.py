@@ -30,10 +30,24 @@ def session():
     )
 
 
+def make_agent(p):
+    base = instructions(p)
+    role = p.get("gespraechsrolle", "aus")
+    if role == "aus":
+        return Agent(instructions=base)
+    from voice_hormones import install
+    profiles = {"verkauf": "stepsales_de", "support": "support_de", "recruiting": "recruiting_de"}
+    # Dieser Worker verwendet die STT/LLM/TTS-Kette, auch bei einem OpenAI-Modell.
+    kit = install(profiles[role], model="pipeline")
+    agent = Agent(instructions=kit.voice_instructions(base), tools=kit.tools)
+    kit.bind(agent)
+    return agent
+
+
 @server.rtc_session(agent_name=profile["id"])
 async def entrypoint(ctx: JobContext):
     voice = session()
-    await voice.start(room=ctx.room, agent=Agent(instructions=instructions(profile)))
+    await voice.start(room=ctx.room, agent=make_agent(profile))
     await ctx.connect()
     voice.generate_reply(instructions="Begrüße die Person kurz und stelle dich vor.")
 

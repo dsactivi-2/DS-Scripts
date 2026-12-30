@@ -24,6 +24,8 @@ FIELDS = {
     "llm": "LiveKit-Inference-Sprachmodell",
     "tts": "LiveKit-Inference-Sprachsynthese inklusive Stimme",
 }
+HORMONE_ROLES = ("aus", "verkauf", "support", "recruiting")
+WHEEL = "voice_hormones-0.3.1-py3-none-any.whl"
 FILES = ("agent.py", "Dockerfile", "requirements.txt")
 
 
@@ -35,6 +37,8 @@ def slug(value):
 
 def validate(p):
     slug(p["id"])
+    if p.get("gespraechsrolle", "aus") not in HORMONE_ROLES:
+        raise ValueError("Unbekannte Gesprächsrolle.")
     for field in (*FIELDS, "knowledge"):
         if not isinstance(p.get(field), str) or not p[field].strip():
             raise ValueError("Pflichtmodul fehlt: " + field)
@@ -56,6 +60,12 @@ def validate(p):
 def build(root, profile):
     validate(profile)
     files = {name: (TEMPLATE / name).read_bytes() for name in FILES}
+    if profile.get("gespraechsrolle", "aus") != "aus":
+        files[WHEEL] = (TEMPLATE / WHEEL).read_bytes()
+        files["requirements.txt"] += f"\n./{WHEEL}\n".encode()
+        files["Dockerfile"] = files["Dockerfile"].replace(
+            b"COPY requirements.txt .", f"COPY requirements.txt {WHEEL} ./".encode()
+        )
     files["profile.json"] = (
         json.dumps(profile, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
     ).encode()
@@ -94,6 +104,7 @@ def main():
         parser.add_argument("--" + key)
     parser.add_argument("--project", help="Gespeicherter LiveKit-CLI-Projektalias")
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--gespraechsrolle", choices=HORMONE_ROLES)
     args = parser.parse_args()
     action = ask(args.action, "Aktion: new, edit, check, build, login oder deploy")
     if action == "login":
@@ -116,6 +127,10 @@ def main():
                 json.loads(args.from_profile.read_text()) if args.from_profile else {}
             )
         )
+        if args.gespraechsrolle:
+            p["gespraechsrolle"] = args.gespraechsrolle
+        elif sys.stdin.isatty():
+            p["gespraechsrolle"] = ask(None, "Gesprächsrolle (aus, verkauf, support, recruiting)", p.get("gespraechsrolle", "aus"))
         old_product = p.get("product")
         for key, label in FIELDS.items():
             value = getattr(args, key)

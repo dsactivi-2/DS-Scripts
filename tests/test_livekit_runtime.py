@@ -39,3 +39,25 @@ class LiveKitRuntime(unittest.TestCase):
                     ctx.connect.assert_awaited_once()
                     greet.assert_called_once()
             asyncio.run(check())
+
+    def test_conversation_roles_and_build_contents(self):
+        profile = dict(id="probe", name="Lina", address="du", persona="Beratung",
+                       style="freundlich", product="Beispiel", goal="Beratung", knowledge="Testwissen",
+                       stt="deepgram/nova-3", llm="openai/gpt-4o-mini", tts="cartesia/sonic-3:test")
+        with tempfile.TemporaryDirectory() as tmp:
+            for role, situation in [("verkauf", "kaufsignal"), ("support", "problem_klar"),
+                                    ("recruiting", None), ("aus", None)]:
+                with self.subTest(role=role):
+                    data = dict(profile, gespraechsrolle=role)
+                    target = build(Path(tmp), data)
+                    self.assertEqual(bool(list(target.glob("*.whl"))), role != "aus")
+                    mod = runpy.run_path(str(target / "agent.py"))
+                    agent = mod["make_agent"](data)
+                    self.assertEqual(len(agent.tools), int(role != "aus"))
+                    self.assertIn("Testwissen", agent.instructions)
+                    if situation:
+                        tool = agent.tools[0]
+                        fn = getattr(tool, "__wrapped__", tool)
+                        result = asyncio.run(fn(None, situation, "hoch", "synthetischer Test"))
+                        self.assertTrue(result)
+                        self.assertIn(situation, agent.instructions)
