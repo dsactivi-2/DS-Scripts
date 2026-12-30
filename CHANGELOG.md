@@ -15,3 +15,7 @@ PR-Prüfung für den generierten Sprachagenten und versionierte Quellarchive fü
 ## Prüfplugin 1.1.0
 
 Inventar-PR nach Änderungen auf main, erweiterte Skript- und Archivprüfungen sowie sieben Tage Mindestalter für Renovate-Updates.
+
+## Engineering-Agent 1.0.0
+
+Drei installierbare Skills, Plugin-Prüfung, lokale Serverinventur, systemd-Generator sowie zusätzliche CI-Prüfungen für Workflow-Schema und Sicherheit.

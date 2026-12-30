@@ -1,6 +1,6 @@
 # Projektprüfung für DS-Scripts
 
-Plugin-Version 1.1.0. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
+Plugin-Version 1.2.0. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
 
 ## Lokal ausführen
 
@@ -26,3 +26,5 @@ Nach dem ersten erfolgreichen Actions-Lauf kann ein Repository-Administrator unt
 Der Test erzeugt einen Agenten, lädt das Silero-Modell und erstellt die LiveKit-Sitzung. Die Verbindung zum Raum und die Begrüßung werden simuliert. Eine echte Telefonverbindung, Audiodaten und nachgelagerte Dienste benötigen einen separaten Integrationstest.
 
 Version 1.1.0 benötigt zusätzlich Node.js und sha256sum. Die Prüfung kontrolliert JavaScript-, Python- und Bash-Syntax, JSON, die ZIP-Prüfsummen sowie den Planungsmodus des Repo-Wizards. GitHub baut zusätzlich das Docker-Image mit einem Testprofil. Renovate überwacht mit seiner GitHub-App unter anderem GitHub Actions, Docker-Basisimages und Python-Pakete.
+
+[Workflow-Sicherheit und Schema](validate-automation.md) · [Inventarabgleich](sync-repo.md)

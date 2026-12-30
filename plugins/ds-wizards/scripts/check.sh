@@ -5,14 +5,10 @@ export PYTHONDONTWRITEBYTECODE=1
 python -m pip check
 python -m unittest discover -s tests -v
 
-while IFS= read -r -d '' file; do
-  case "$file" in
-    *.js) node --check "$file" ;;
-    *.sh) bash -n "$file" ;;
-    *.json) python -m json.tool "$file" > /dev/null ;;
-    *.py) python -c 'import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_bytes(), sys.argv[1])' "$file" ;;
-  esac
-done < <(git ls-files -z)
+python plugins/ds-engineering/tools/engineering.py verify .
+for manifest in plugins/*/.codex-plugin/plugin.json; do
+  python plugins/ds-engineering/tools/engineering.py plugin "${manifest%/.codex-plugin/plugin.json}"
+done
 (cd downloads && sha256sum --check SHA256SUMS)
 logdir=$(mktemp -d)
 trap 'rm -rf -- "$logdir"' EXIT

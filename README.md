@@ -45,3 +45,5 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 |---|---|
 | LiveKit-Kompatibilität | [Plugin und Shell-Befehle](docs/projektpruefung.md) |
 | Inventarabgleich | [Anleitung](docs/sync-repo.md) |
+| Engineering-Agent und CLI | [Einstieg und Installation](docs/engineering-agent.md) |
+| CI-Validator | [Workflow- und Skriptprüfung](docs/validate-automation.md) |
