@@ -23,6 +23,9 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 | Skript | Datei | Doku |
 | --- | --- | --- |
 | GitHub `/oc` Autocomplete | [`userscripts/github-oc-autocomplete.user.js`](userscripts/github-oc-autocomplete.user.js) | [`docs/github-oc-autocomplete.md`](docs/github-oc-autocomplete.md) |
+| Verwaltungsmenü | [wizard.py](automation/wizard.py) | [Einstieg](docs/wizard.md) |
+| GitHub-Repo-Wizard | [repo_wizard.py](automation/repo_wizard.py) | [Repo-Wizard](docs/repo-wizard.md) |
+| LiveKit-Agenten-Wizard | [agent_wizard.py](automation/agent_wizard.py) | [Agenten-Wizard](docs/agent-wizard.md) |
 
 ## Neues Skript aufnehmen
 
