@@ -26,9 +26,12 @@ Für Server-Neubau oder mehrere Hosts die vorhandene Infrastrukturdeklaration de
 - `plugins/ds-engineering/agents/engineering.md`
 - `plugins/ds-engineering/knowledge/betrieb.md`
 - `plugins/ds-engineering/skills/engineering-development/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init-update/SKILL.md`
 - `plugins/ds-engineering/skills/engineering-plugin/SKILL.md`
 - `plugins/ds-engineering/skills/engineering-server/SKILL.md`
 - `plugins/ds-engineering/tools/engineering.py`
+- `plugins/ds-engineering/tools/project_plan.py`
 - `plugins/ds-wizards/.claude-plugin/plugin.json`
 - `plugins/ds-wizards/.codex-plugin/plugin.json`
 - `plugins/ds-wizards/scripts/check.sh`
@@ -39,6 +42,7 @@ Für Server-Neubau oder mehrere Hosts die vorhandene Infrastrukturdeklaration de
 - `tests/test_engineering_tools.py`
 - `tests/test_inventory.py`
 - `tests/test_livekit_runtime.py`
+- `tests/test_project_plan.py`
 - `tests/test_wizards.py`
 - `userscripts/github-oc-autocomplete.user.js`
 <!-- repo-inventar:ende -->

@@ -30,7 +30,7 @@ class EngineeringTools(unittest.TestCase):
     def test_plugin_layout(self):
         result = self.cli("plugin", PLUGIN)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)["skills"], 3)
+        self.assertEqual(json.loads(result.stdout)["skills"], 5)
 
     def test_preview_and_invalid_target(self):
         with tempfile.TemporaryDirectory() as tmp:

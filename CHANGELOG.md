@@ -19,3 +19,7 @@ Inventar-PR nach Änderungen auf main, erweiterte Skript- und Archivprüfungen s
 ## Engineering-Agent 1.0.0
 
 Drei installierbare Skills, Plugin-Prüfung, lokale Serverinventur, systemd-Generator sowie zusätzliche CI-Prüfungen für Workflow-Schema und Sicherheit.
+
+## Engineering-Agent 1.1.0
+
+Geführte Projektplanung und Updates mit Architekturentscheidungen, lokalem Issue-Tracker und versionierten Planungsständen.

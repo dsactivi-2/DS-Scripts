@@ -47,3 +47,4 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 | Inventarabgleich | [Anleitung](docs/sync-repo.md) |
 | Engineering-Agent und CLI | [Einstieg und Installation](docs/engineering-agent.md) |
 | CI-Validator | [Workflow- und Skriptprüfung](docs/validate-automation.md) |
+| Projektplanung mit Init und Update | [Planungsassistent](docs/projektplanung.md) |

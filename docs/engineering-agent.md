@@ -1,6 +1,6 @@
-# Engineering-Agent 1.0.0
+# Engineering-Agent 1.1.0
 
-Das Plugin unter `plugins/ds-engineering` enthält den Agenten, drei aufgabenbezogene Skills, das Python-Werkzeug und eine Betriebsreferenz. Der Agent erstellt und prüft Code anhand der vorhandenen Projektregeln. Das Werkzeug funktioniert zusätzlich direkt aus der Shell.
+Das Plugin unter `plugins/ds-engineering` enthält den Agenten, fünf aufgabenbezogene Skills, das Python-Werkzeug und eine Betriebsreferenz. Der Agent erstellt und prüft Code anhand der vorhandenen Projektregeln. Das Werkzeug funktioniert zusätzlich direkt aus der Shell.
 
 ## Nutzung
 
@@ -13,7 +13,7 @@ python3 plugins/ds-engineering/tools/engineering.py verify .
 python3 plugins/ds-engineering/tools/engineering.py preflight
 ```
 
-Für Claude Code lässt sich der lokale Client mit `claude --plugin-dir ./plugins/ds-engineering` starten. Für Codex stehen die drei Skills über das Plugin im lokalen Marketplace des Repositorys bereit. Der Skill engineering-development deckt Python, Shell, Workflows und Entwicklung ab, engineering-server begleitet Einrichtung und Betrieb und engineering-plugin unterstützt die Pflege weiterer Plugins. In Claude Code steht zusätzlich der Agent unter agents/engineering.md bereit.
+Für Claude Code lässt sich der lokale Client mit `claude --plugin-dir ./plugins/ds-engineering` starten. Für Codex stehen die fünf Skills über das Plugin im lokalen Marketplace des Repositorys bereit. Der Skill engineering-development deckt Python, Shell, Workflows und Entwicklung ab, engineering-server begleitet Einrichtung und Betrieb und engineering-plugin unterstützt die Pflege weiterer Plugins. In Claude Code steht zusätzlich der Agent unter agents/engineering.md bereit.
 
 Codex-Plugin vom lokalen Checkout aus registrieren und installieren:
 
@@ -33,3 +33,5 @@ python3 plugins/ds-engineering/tools/engineering.py unit --directory "$PWD" -- "
 ```
 
 Die Werkzeuge lesen lokal und beenden sich bei Erfolg mit Status 0. Eine fehlerhafte Datei, unvollständige Eingabe oder ein fehlendes Werkzeug führt zu einer Diagnose und einem Fehlerstatus. Die Server-Bestandsaufnahme erfasst Plattform, Plattenplatz und Werkzeugverfügbarkeit. Der Betrieb eines echten Servers erfordert den Auftrag und Zugriff für diesen konkreten Server. Installations-, Prüf- und Rücknahmeschritte stehen im [Betriebswissen](../plugins/ds-engineering/knowledge/betrieb.md).
+
+Mit engineering-init besprichst du eine neue Idee. engineering-init-update begleitet spätere Änderungen. [Bedienung des Planungswerkzeugs](projektplanung.md)

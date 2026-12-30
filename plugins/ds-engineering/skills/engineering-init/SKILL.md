@@ -1,0 +1,50 @@
+---
+name: engineering-init
+description: Für eine neue Projektidee, ein geführtes Planungsgespräch oder die Erstanlage eines Projektordners mit Architektur, ADR und Aufgaben.
+---
+
+Beginne mit „Für wen soll sich was verbessern, und woran erkennst du den Erfolg?“ Fasse den Anwendungsfall in den Worten des Nutzers zusammen. Frage danach nach dem Datenfluss, bereits vorhandenen Werkzeugen und dem gewünschten Betriebsort. Stelle höchstens zwei zusammenhängende Fragen auf einmal.
+
+Biete die passenden Formen Skript, Workflow und Dienst mit einer konkreten Abwägung für diesen Anwendungsfall an. Bei einer einmaligen Dateiverarbeitung erkläre den Aufwand eines dauerhaft laufenden Dienstes. Bei Übergaben zwischen Diensten kläre Auslöser, Wiederholungen und Fehlerbehandlung. Für einen Server kläre Betreiber, Berechtigungen und Wiederherstellung. Halte offene Fragen im lokalen Issue-Tracker fest. Sammle nur Namen von Werkzeugen und Diensten, keine Zugangsdaten.
+
+Vereinbare den neuen Ordner im Arbeitsbereich. Für ein Terminal-Interview verwende das beigefügte Python-Werkzeug unter ../../tools/project_plan.py mit den Argumenten `init` und dem Zielpfad. Bei einem Gespräch im Chat übergib die bereits beantworteten Punkte als temporäres UTF-8-JSON mit name, goal, kind (Skript, Workflow oder Dienst), flow, tools, server, acceptance und reason. reason enthält die tatsächliche Abwägung. Nutze `--answers` mit dem Dateipfad für die Vorschau. Nach bestätigter Auswahl dasselbe Kommando mit `--apply` ausführen. Bei Korrekturen zuerst die Antworten ändern.
+
+Lies danach README.md, die aktuelle ADR und ISSUES.md im Ziel. Verlinke die Übersicht und nenne den ersten konkreten Abnahmeschritt. Lokal erstellte Aufgaben bleiben im Projekt.
+
+<!-- repo-inventar:start -->
+## Inventar aus Git
+
+- `.github/workflows/inventory.yml`
+- `.github/workflows/project-verification.yml`
+- `automation/agent_wizard.py`
+- `automation/repo_wizard.py`
+- `automation/voice_template/Dockerfile`
+- `automation/voice_template/agent.py`
+- `automation/voice_template/requirements.txt`
+- `automation/wizard.py`
+- `automation/wizard_common.py`
+- `plugins/ds-engineering/.claude-plugin/plugin.json`
+- `plugins/ds-engineering/.codex-plugin/plugin.json`
+- `plugins/ds-engineering/agents/engineering.md`
+- `plugins/ds-engineering/knowledge/betrieb.md`
+- `plugins/ds-engineering/skills/engineering-development/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init-update/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-plugin/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-server/SKILL.md`
+- `plugins/ds-engineering/tools/engineering.py`
+- `plugins/ds-engineering/tools/project_plan.py`
+- `plugins/ds-wizards/.claude-plugin/plugin.json`
+- `plugins/ds-wizards/.codex-plugin/plugin.json`
+- `plugins/ds-wizards/scripts/check.sh`
+- `plugins/ds-wizards/skills/ds-wizards/SKILL.md`
+- `scripts/requirements.txt`
+- `scripts/sync_repo.py`
+- `scripts/validate_automation.py`
+- `tests/test_engineering_tools.py`
+- `tests/test_inventory.py`
+- `tests/test_livekit_runtime.py`
+- `tests/test_project_plan.py`
+- `tests/test_wizards.py`
+- `userscripts/github-oc-autocomplete.user.js`
+<!-- repo-inventar:ende -->
