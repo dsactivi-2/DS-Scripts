@@ -1,0 +1,26 @@
+# Projektprüfung für DS-Scripts
+
+Plugin-Version 1.0.0. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
+
+## Lokal ausführen
+
+Benötigt werden Git, Bash und Python 3.13. Befehle im Projektverzeichnis ausführen.
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r automation/voice_template/requirements.txt
+bash plugins/ds-wizards/scripts/check.sh
+```
+
+Erzeugte LiveKit-Agenten und Wizard-Funktionen prüfen. Ein Fehler beendet den Befehl mit dem Fehlercode und der Ausgabe des betroffenen Werkzeugs. Temporäre Testprojekte werden verworfen. Die Prüfung löst keinen Deploy aus.
+
+## Agenten
+
+Der Skill steht unter `plugins/ds-wizards/skills/ds-wizards/SKILL.md`. Codex- und Claude-Plugin-Manifeste liegen im selben Plugin-Verzeichnis. Für Claude Code lokal mit `claude --plugin-dir ./plugins/ds-wizards` starten. Für die direkte Ausführung des Shell-Befehls genügt der Checkout.
+
+## Pflichtcheck auf GitHub
+
+Nach dem ersten erfolgreichen Actions-Lauf kann ein Repository-Administrator unter Settings → Rules → Rulesets die Datei `automation/rulesets/livekit.json` als zusätzliche Branch-Regel importieren. Sie verlangt für main einen aktuellen Branch und den grünen Check „LiveKit-Kompatibilität“ von GitHub Actions. Bestehende Regeln bleiben separat bestehen.
+
+Der Test erzeugt einen Agenten, lädt das Silero-Modell und erstellt die LiveKit-Sitzung. Die Verbindung zum Raum und die Begrüßung werden simuliert. Eine echte Telefonverbindung, Audiodaten und nachgelagerte Dienste benötigen einen separaten Integrationstest.

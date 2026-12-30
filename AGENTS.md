@@ -36,3 +36,7 @@ Verbindliche Arbeitsregeln für Coding-Agents in diesem Repository.
 - Keine Zugangsdaten ausgeben oder committen.
 - Userscripte laufen im Browser mit Zugriff auf Seiteninhalte; Berechtigungen (`@match`, `@grant`) so klein wie möglich halten.
 - Netzwerkaufrufe und DOM-Änderungen nur, soweit für den Zweck nötig.
+
+## Projektprüfung
+
+Vor dem Merge `bash plugins/ds-wizards/scripts/check.sh` ausführen. Voraussetzungen und Plugin-Bedienung stehen in [Projektprüfung](docs/projektpruefung.md). Bestehende Versionsarchive erhalten.

@@ -1,0 +1,20 @@
+{
+  "name": "ds-wizards-catalog",
+  "interface": {
+    "displayName": "ds-wizards"
+  },
+  "plugins": [
+    {
+      "name": "ds-wizards",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ds-wizards"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

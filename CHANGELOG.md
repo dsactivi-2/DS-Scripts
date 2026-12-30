@@ -7,3 +7,7 @@
 - Verwaltungsmenü für GitHub-Repositorys und modulare LiveKit-Agenten mit Login, Log, Vorschau, versionierten Builds und expliziter Veröffentlichung.
 - GitHub-`/oc`-Autocomplete-Userscript (`userscripts/github-oc-autocomplete.user.js`, Version 1.6.0) mit Doku `docs/github-oc-autocomplete.md` übernommen.
 - Projektstruktur, `README.md` und `AGENTS.md` für die zentrale Skript-Sammlung angelegt.
+
+## Prüfplugin 1.0.0
+
+PR-Prüfung für den generierten Sprachagenten und versionierte Quellarchive für geprüfte Hauptbranch-Stände ergänzt.

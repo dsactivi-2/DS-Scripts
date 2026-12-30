@@ -1,0 +1,12 @@
+{
+  "name": "ds-wizards-catalog",
+  "owner": {
+    "name": "dsactivi-2"
+  },
+  "plugins": [
+    {
+      "name": "ds-wizards",
+      "source": "./plugins/ds-wizards"
+    }
+  ]
+}
