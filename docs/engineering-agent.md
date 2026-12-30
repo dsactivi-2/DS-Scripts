@@ -1,4 +1,4 @@
-# Engineering-Agent 1.1.0
+# Engineering-Agent 1.1.1
 
 Das Plugin unter `plugins/ds-engineering` enthält den Agenten, fünf aufgabenbezogene Skills, das Python-Werkzeug und eine Betriebsreferenz. Der Agent erstellt und prüft Code anhand der vorhandenen Projektregeln. Das Werkzeug funktioniert zusätzlich direkt aus der Shell.
 

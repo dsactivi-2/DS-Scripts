@@ -31,3 +31,7 @@ Entwicklungsplugin für Ubuntu, Restic, Datenbankexporte, Snapshots sowie K3s- u
 ## Rollenabhängige Gesprächslage
 
 Der Agenten-Wizard unterstützt die Rollen Verkauf, Support und Recruiting mit voice-hormones 0.3.1. Bestehende Profile ohne Rollenwahl starten wie bisher.
+
+## Wizard 1.3.0
+
+Bestätigte individuelle Gesprächsprofile lassen sich importieren. Repo-Kit auf den zusammengeführten main-Stand aktualisiert, Profile und Pflichtchecks mit den Laufzeitprüfungen abgeglichen.

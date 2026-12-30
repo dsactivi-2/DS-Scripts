@@ -1,6 +1,6 @@
 {
   "name": "ds-devops",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Serverhärtung, Sicherung und Wiederherstellung sowie Kubernetes-Betrieb.",
   "skills": "./skills/"
 }

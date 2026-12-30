@@ -36,6 +36,10 @@ def verify(directory):
                 subprocess.run(["node", "--check", str(path)], check=True)
             else:
                 continue
+        except FileNotFoundError as exc:
+            if exc.filename in {"node", "bash"}:
+                raise ValueError(f"Benötigtes Prüfwerkzeug fehlt: {exc.filename}") from exc
+            raise
         except (ValueError, SyntaxError, OSError, subprocess.CalledProcessError) as exc:
             raise ValueError(f"{path.relative_to(root)}: {exc}") from exc
         count += 1

@@ -38,7 +38,14 @@ def make_agent(p):
     from voice_hormones import install
     profiles = {"verkauf": "stepsales_de", "support": "support_de", "recruiting": "recruiting_de"}
     # Dieser Worker verwendet die STT/LLM/TTS-Kette, auch bei einem OpenAI-Modell.
-    kit = install(profiles[role], model="pipeline")
+    if role == "individuell":
+        import tomllib
+        from voice_hormones import HormoneProfile
+
+        selected = HormoneProfile.from_dict(tomllib.loads(p["hormonprofil_toml"]))
+    else:
+        selected = profiles[role]
+    kit = install(selected, model="pipeline")
     agent = Agent(instructions=kit.voice_instructions(base), tools=kit.tools)
     kit.bind(agent)
     return agent

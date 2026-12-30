@@ -74,14 +74,14 @@ def load(root):
         raise ValueError("Planungsverzeichnis und Versionszeiger müssen im Projekt liegen.")
     if not current.is_file():
         raise ValueError("Kein initialisiertes Projekt mit planung/AKTUELL.md gefunden.")
-    match = re.fullmatch(r"# Aktuelle Planung\n\n\[Projektplan v(\d+)\]\(v\1/README.md\)\n", current.read_text())
+    match = re.fullmatch(r"# Aktuelle Planung\n\n\[Projektplan v(\d+)\]\(v\1/README.md\)\n", current.read_text(encoding="utf-8"))
     if not match:
         raise ValueError("Versionszeiger verändert. Bitte den letzten gültigen Stand wiederherstellen.")
     revision = int(match[1])
     profile = plan / revision_name(revision) / "profil.json"
     if profile.resolve() != profile:
         raise ValueError("Das Planungsprofil muss im Versionsordner liegen.")
-    return revision, validate(json.loads(profile.read_text()))
+    return revision, validate(json.loads(profile.read_text(encoding="utf-8")))
 
 
 def pages(data, old, number):
@@ -138,13 +138,17 @@ def write_version(root, old, data, number):
         stage = Path(tmp) / "revision"
         stage.mkdir()
         for name, content in files.items():
-            (stage / name).write_text(content)
+            (stage / name).write_text(content, encoding="utf-8")
         if dest.exists() or dest.is_symlink():
             raise ValueError(f"Versionsordner bereits vorhanden. Inhalt prüfen: {dest}")
-        stage.rename(dest)
         new_pointer = Path(tmp) / "AKTUELL.md"
-        new_pointer.write_text(pointer(number))
-        new_pointer.replace(root / CURRENT)
+        new_pointer.write_text(pointer(number), encoding="utf-8")
+        stage.rename(dest)
+        try:
+            new_pointer.replace(root / CURRENT)
+        except OSError:
+            dest.rename(stage)
+            raise
 
 
 def main():
@@ -163,7 +167,7 @@ def main():
         raise ValueError("Der neue Projektordner muss einen freien Namen haben.")
     number, old = (0, {}) if new else load(root)
     if args.answers:
-        patch = json.loads(args.answers.read_text())
+        patch = json.loads(args.answers.read_text(encoding="utf-8"))
         if not isinstance(patch, dict):
             raise ValueError("Die Antwortdatei muss ein JSON-Objekt enthalten.")
         data = validate({**old, **patch})
@@ -186,8 +190,8 @@ def main():
                 raise ValueError("Der Zielordner wurde zwischenzeitlich angelegt.")
             project = Path(tmp) / "projekt"
             project.mkdir()
-            (project / "README.md").write_text(f"# Projektübersicht\n\n[Aktuelle Planung]({CURRENT}) · [Issue-Tracker](ISSUES.md)\n")
-            (project / "ISSUES.md").write_text(f"# Issue-Tracker\n\n- [ ] #1 Ablauf umsetzen: {data['flow']}\n- [ ] #2 Abnahme belegen: {data['acceptance']}\n\nWeitere Aufgaben und Status hier pflegen. Revisionsbezogene Checklisten stehen in der [aktuellen Planung](planung/AKTUELL.md).\n")
+            (project / "README.md").write_text(f"# Projektübersicht\n\n[Aktuelle Planung]({CURRENT}) · [Issue-Tracker](ISSUES.md)\n", encoding="utf-8")
+            (project / "ISSUES.md").write_text(f"# Issue-Tracker\n\n- [ ] #1 Ablauf umsetzen: {data['flow']}\n- [ ] #2 Abnahme belegen: {data['acceptance']}\n\nWeitere Aufgaben und Status hier pflegen. Revisionsbezogene Checklisten stehen in der [aktuellen Planung](planung/AKTUELL.md).\n", encoding="utf-8")
             write_version(project, old, data, 1)
             project.rename(root)
     else:

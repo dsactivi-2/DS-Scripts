@@ -5,6 +5,8 @@ description: Erzeugte LiveKit-Agenten und Wizard-Funktionen prüfen. Für Änder
 Im Checkout von DS-Scripts arbeiten. Zuerst AGENTS.md lesen. Die Werkzeuge stehen in docs/projektpruefung.md.
 In der Projektwurzel `bash plugins/ds-wizards/scripts/check.sh` ausführen. Bei Fehlern den fehlgeschlagenen Schritt und die Fehlermeldung nennen. Bei Erfolg den geprüften Commit und die getesteten Abläufe nennen. Keine Produktionstests auslösen.
 
+Für Verkaufs-, Support- und Recruiting-Worker die Gesprächsrolle prüfen. Bestätigte Berater-Profile mit --hormonprofil importieren, den Worker bauen und den Rollenwechsel mit Testdaten prüfen. Im Live-Worker wird nur die Runtime installiert. Bei einer Änderung der Pflichtchecks die drei Jobnamen mit automation/rulesets/livekit.json abgleichen.
+
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 

@@ -1,6 +1,6 @@
 # Projektprüfung für DS-Scripts
 
-Plugin-Version 1.2.0. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
+Plugin-Version 1.3.0. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
 
 ## Lokal ausführen
 
@@ -21,7 +21,7 @@ Der Skill steht unter `plugins/ds-wizards/skills/ds-wizards/SKILL.md`. Codex- un
 
 ## Pflichtcheck auf GitHub
 
-Nach dem ersten erfolgreichen Actions-Lauf kann ein Repository-Administrator unter Settings → Rules → Rulesets die Datei `automation/rulesets/livekit.json` als zusätzliche Branch-Regel importieren. Sie verlangt für main einen aktuellen Branch und den grünen Check „LiveKit-Kompatibilität“ von GitHub Actions. Bestehende Regeln bleiben separat bestehen.
+Nach dem ersten erfolgreichen Actions-Lauf kann ein Repository-Administrator unter Settings → Rules → Rulesets die Datei `automation/rulesets/livekit.json` als zusätzliche Branch-Regel importieren. Sie verlangt für main einen aktuellen Branch und die grünen Checks „LiveKit-Kompatibilität“, „Docker-Vorlage bauen“ und „Workflow-Sicherheit, Schema und Code“ von GitHub Actions. Bestehende Regeln bleiben separat bestehen.
 
 Der Test erzeugt einen Agenten, lädt das Silero-Modell und erstellt die LiveKit-Sitzung. Die Verbindung zum Raum und die Begrüßung werden simuliert. Eine echte Telefonverbindung, Audiodaten und nachgelagerte Dienste benötigen einen separaten Integrationstest.
 

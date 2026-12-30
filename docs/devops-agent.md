@@ -1,4 +1,4 @@
-# DevOps-Agent 1.0.0
+# DevOps-Agent 1.0.1
 
 Im DS-Scripts-Checkout den lokalen Marktplatz mit `codex plugin marketplace add .` registrieren und `codex plugin add ds-devops@ds-wizards-catalog` ausführen. In Claude Code funktioniert `claude --plugin-dir ./plugins/ds-devops`. Im Chat etwa sagen „Plane die Absicherung meines Ubuntu-Servers. Er läuft über SSH und betreibt PostgreSQL.“ Der Agent fragt nach den tatsächlichen Netzen, Datenquellen, Rollen und Wiederherstellungszielen.
 

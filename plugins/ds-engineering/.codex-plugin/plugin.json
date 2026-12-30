@@ -1,6 +1,6 @@
 {
   "name": "ds-engineering",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Engineering-Agent für Skripte, CI, Plugin-Pflege und Linux-Betrieb.",
   "skills": "./skills/"
 }

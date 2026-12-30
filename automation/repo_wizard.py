@@ -10,7 +10,8 @@ import tempfile
 from pathlib import Path
 from wizard_common import ask, event, execute, run
 
-KIT = "a130e0115ca5e161905e28990e8822531c38772e"
+KIT = "94da86a4142644ce2307c4f56a0e4240912d9f18"
+PREVIOUS_KIT = "a130e0115ca5e161905e28990e8822531c38772e"
 FILES = {
     "project-check.yml": ".github/workflows/project-check.yml",
     "pr-recovery.yml": ".github/workflows/pr-recovery.yml",
@@ -242,7 +243,9 @@ def main():
                     cwd=tmp,
                 )
     marker = api(root + "/contents/.github/ds-wizard.json?ref=main")
-    if json.loads(base64.b64decode(marker["content"])) != {"repo": repo, "kit": KIT}:
+    if json.loads(base64.b64decode(marker["content"])) not in (
+        {"repo": repo, "kit": KIT}, {"repo": repo, "kit": PREVIOUS_KIT}
+    ):
         raise ValueError("Kein passender Wizard-Marker auf main.")
     if api(root)["default_branch"] != "main":
         api(root, {"default_branch": "main"}, method="PATCH")

@@ -24,7 +24,7 @@ FIELDS = {
     "llm": "LiveKit-Inference-Sprachmodell",
     "tts": "LiveKit-Inference-Sprachsynthese inklusive Stimme",
 }
-HORMONE_ROLES = ("aus", "verkauf", "support", "recruiting")
+HORMONE_ROLES = ("aus", "verkauf", "support", "recruiting", "individuell")
 WHEEL = "voice_hormones-0.3.1-py3-none-any.whl"
 FILES = ("agent.py", "Dockerfile", "requirements.txt")
 
@@ -39,6 +39,19 @@ def validate(p):
     slug(p["id"])
     if p.get("gespraechsrolle", "aus") not in HORMONE_ROLES:
         raise ValueError("Unbekannte Gesprächsrolle.")
+    if p.get("gespraechsrolle") == "individuell":
+        import tomllib
+
+        try:
+            from voice_hormones.profile import HormoneProfile
+        except ImportError as exc:
+            raise ValueError("Für individuelle Profile zuerst das mitgelieferte voice-hormones-Wheel installieren.") from exc
+        raw = p.get("hormonprofil_toml")
+        if not isinstance(raw, str) or not raw.strip():
+            raise ValueError("Für individuell fehlt die bestätigte TOML-Profildatei.")
+        custom = HormoneProfile.from_dict(tomllib.loads(raw))
+        if custom.language != "de":
+            raise ValueError("Der deutschsprachige Wizard benötigt ein deutsches Hormonprofil.")
     for field in (*FIELDS, "knowledge"):
         if not isinstance(p.get(field), str) or not p[field].strip():
             raise ValueError("Pflichtmodul fehlt: " + field)
@@ -105,6 +118,7 @@ def main():
     parser.add_argument("--project", help="Gespeicherter LiveKit-CLI-Projektalias")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--gespraechsrolle", choices=HORMONE_ROLES)
+    parser.add_argument("--hormonprofil", type=Path, help="Freigegebenes individuelles TOML-Profil übernehmen")
     args = parser.parse_args()
     action = ask(args.action, "Aktion: new, edit, check, build, login oder deploy")
     if action == "login":
@@ -127,10 +141,22 @@ def main():
                 json.loads(args.from_profile.read_text()) if args.from_profile else {}
             )
         )
-        if args.gespraechsrolle:
+        if args.hormonprofil and args.gespraechsrolle not in (None, "individuell"):
+            raise ValueError("--hormonprofil benötigt die Rolle individuell.")
+        if args.hormonprofil:
+            p["gespraechsrolle"] = "individuell"
+        elif args.gespraechsrolle:
             p["gespraechsrolle"] = args.gespraechsrolle
         elif sys.stdin.isatty():
-            p["gespraechsrolle"] = ask(None, "Gesprächsrolle (aus, verkauf, support, recruiting)", p.get("gespraechsrolle", "aus"))
+            p["gespraechsrolle"] = ask(None, "Gesprächsrolle (aus, verkauf, support, recruiting, individuell)", p.get("gespraechsrolle", "aus"))
+        if p.get("gespraechsrolle") == "individuell":
+            source = args.hormonprofil
+            if source is None and not p.get("hormonprofil_toml"):
+                source = Path(ask(None, "Pfad zur freigegebenen Hormonprofil-TOML"))
+            if source:
+                p["hormonprofil_toml"] = source.read_text(encoding="utf-8")
+        else:
+            p.pop("hormonprofil_toml", None)
         old_product = p.get("product")
         for key, label in FIELDS.items():
             value = getattr(args, key)

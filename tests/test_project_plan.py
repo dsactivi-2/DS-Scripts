@@ -53,6 +53,18 @@ class Planning(unittest.TestCase):
         self.assertFalse((plan / "v0003").exists())
         self.assertNotEqual(self.invoke("update", {"unknown": "Wert"}, True).returncode, 0)
 
+    def test_pointer_failure_allows_retry(self):
+        import runpy
+        from unittest.mock import patch
+
+        module = runpy.run_path(str(TOOL))
+        self.assertEqual(self.invoke("init", PROFILE, True).returncode, 0)
+        with patch.object(Path, "replace", side_effect=OSError("Testfehler")):
+            with self.assertRaises(OSError):
+                module["write_version"](self.root, PROFILE, dict(PROFILE, server="Köln"), 2)
+        self.assertFalse((self.root / "planung/v0002").exists())
+        self.assertEqual(self.invoke("update", {"server": "Köln"}, True).returncode, 0)
+
     def test_interview_choice_and_confirmation(self):
         answers = list(PROFILE.values())
         answers[2] = "2"

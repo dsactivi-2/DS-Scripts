@@ -39,6 +39,22 @@ class Wizards(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "weicht"):
                 build(root, self.p)
 
+    def test_custom_profile_reaches_worker_and_changes_build(self):
+        import runpy
+        from importlib.resources import files
+
+        raw = files("voice_hormones.profiles").joinpath("support_de.toml").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            data = dict(self.p, gespraechsrolle="individuell", hormonprofil_toml=raw)
+            target = build(Path(tmp), data)
+            worker = runpy.run_path(str(target / "agent.py"))
+            agent = worker["make_agent"](worker["profile"])
+            self.assertEqual(len(agent.tools), 1)
+            self.assertIn("problem_klar", agent.instructions)
+            self.assertNotEqual(target, build(Path(tmp), dict(data, hormonprofil_toml=raw + "\n")))
+            with self.assertRaises(ValueError):
+                build(Path(tmp), dict(data, hormonprofil_toml="[meta]"))
+
     def test_bad_module_fails(self):
         for key, value in [
             ("knowledge", ""),
