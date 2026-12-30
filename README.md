@@ -44,3 +44,4 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 | Werkzeug | Anleitung |
 |---|---|
 | LiveKit-Kompatibilität | [Plugin und Shell-Befehle](docs/projektpruefung.md) |
+| Inventarabgleich | [Anleitung](docs/sync-repo.md) |

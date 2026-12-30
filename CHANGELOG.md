@@ -11,3 +11,7 @@
 ## Prüfplugin 1.0.0
 
 PR-Prüfung für den generierten Sprachagenten und versionierte Quellarchive für geprüfte Hauptbranch-Stände ergänzt.
+
+## Prüfplugin 1.1.0
+
+Inventar-PR nach Änderungen auf main, erweiterte Skript- und Archivprüfungen sowie sieben Tage Mindestalter für Renovate-Updates.
