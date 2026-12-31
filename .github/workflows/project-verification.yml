@@ -1,0 +1,108 @@
+name: Projektprüfung
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verification-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: LiveKit-Kompatibilität
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - run: python -m pip install PyYAML==6.0.5 -r automation/voice_template/requirements.txt automation/voice_template/voice_hormones-0.3.1-py3-none-any.whl
+      - run: bash plugins/ds-wizards/scripts/check.sh
+      - name: PostgreSQL-Rückrufmigration prüfen
+        working-directory: tests
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:callback
+      - name: Geprüften Hauptbranch archivieren
+        if: github.event_name == 'push'
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/source-$GITHUB_SHA.zip" "$GITHUB_SHA" -- . ':(exclude)downloads'
+          cd "$RUNNER_TEMP"
+          sha256sum "source-$GITHUB_SHA.zip" > "source-$GITHUB_SHA.sha256"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push'
+        with:
+          name: source-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source-${{ github.sha }}.*
+          if-no-files-found: error
+  browser-windows:
+    name: Browseransicht unter Windows bauen
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Festgelegte Build-Abhängigkeiten installieren
+        working-directory: plugins/ds-agent-builder/oberflaeche
+        run: npm.cmd ci --ignore-scripts --no-audit --no-fund
+      - name: Produktionsbundle mit cmd.exe bauen
+        working-directory: plugins/ds-agent-builder/oberflaeche
+        run: npm.cmd run build
+      - name: Produktionsmodule prüfen
+        run: python -m unittest discover -s tests -p test_browser_build.py -v
+      - name: Ausgelieferte Datei vergleichen
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+
+          bundle = Path("plugins/ds-agent-builder/oberflaeche/ansicht.js")
+          committed = subprocess.run(["git", "cat-file", "blob", f"HEAD:{bundle.as_posix()}"], capture_output=True)
+          if committed.returncode:
+              raise SystemExit(f"Der geprüfte Commit enthält die Browser-Datei {bundle} nicht.")
+          if not bundle.is_file() or bundle.read_bytes() != committed.stdout:
+              raise SystemExit(f"Die gebaute Datei {bundle} fehlt oder weicht vom eingecheckten Inhalt ab.")
+  container:
+    name: Docker-Vorlage bauen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Testprofil erzeugen und Image prüfen
+        shell: bash
+        run: |
+          wizard=(python3 automation/agent_wizard.py)
+          args=(--id probe --root "$RUNNER_TEMP/voice")
+          echo Beispielprodukt > "$RUNNER_TEMP/wissen.txt"
+          "${wizard[@]}" new "${args[@]}" --gespraechsrolle support --name Lina --persona Beratung --address du --style freundlich --product Beispiel --goal Beratung --knowledge "$RUNNER_TEMP/wissen.txt" --stt deepgram/nova-3 --llm openai/gpt-4o-mini --tts cartesia/sonic-3:test
+          "${wizard[@]}" build "${args[@]}"
+          docker build --tag ds-agent-test "$RUNNER_TEMP"/voice/builds/probe/*
+          docker run --rm --network none ds-agent-test python -m pip check
+  quality:
+    name: Workflow-Sicherheit, Schema und Code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r scripts/requirements.txt
+      - run: python scripts/validate_automation.py
+      - name: Inventargenerator auf Wiederholbarkeit prüfen
+        run: |
+          python scripts/sync_repo.py
+          python scripts/sync_repo.py --check

@@ -1,0 +1,56 @@
+{
+  "name": "ds-wizards-catalog",
+  "interface": {
+    "displayName": "ds-wizards"
+  },
+  "plugins": [
+    {
+      "name": "ds-agent-builder",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ds-agent-builder"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ds-devops",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ds-devops"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ds-engineering",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ds-engineering"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ds-wizards",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ds-wizards"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
