@@ -1,5 +1,11 @@
 # Changelog
 
+## Wizards 1.3.2, Engineering 1.1.4 und DevOps 1.0.4
+
+Die Cluster-Vorschau validiert die Knotenrolle für K3s und kubeadm. Sie beendet sich mit einer Diagnose, wenn die Konfiguration fehlt. Für eine reine Befehlsvorschau ist `--plan` vorgesehen. Bei der Einrichtung prüft der Assistent die Herkunft des Binärpfads und die Zugriffsrechte aller geladenen K3s-Dateien. Der Host-Assistent kontrolliert fail2ban am Ziel und nimmt eine verworfene Regel vor dem Dienststart zurück.
+
+Der Repo-Wizard übernimmt identische Kit-Dateien aus dem Quellrepository. Die Workflowprüfung erhält die ursprünglichen Dateinamenbytes. Die Plugin-Prüfung liest YAML mit zitierten Namen und optionaler UTF-8-Bytereihenfolgemarke. Der LiveKit-Worker führt den Anruf bei einem Ladefehler des optionalen Gesprächsprofils mit den Grundanweisungen fort.
+
 ## Wizards 1.3.1, Engineering 1.1.3 und DevOps 1.0.3
 
 Die Sprachvorlage baut mit Python 3.13. Der Agenten-Wizard erkennt eine fehlende Wheel-Kopieranweisung. Bei beschädigten optionalen Rollen- oder Profildaten protokolliert der Worker einen Hinweis und verwendet die Grundanweisungen des Agenten. Der Repo-Wizard installiert alle fünf Vorlagendateien bytegenau aus dem festgelegten Git-Commit und prüft den Kit-Stand vor der Wiederaufnahme.

@@ -1,4 +1,4 @@
-# Repo-Wizard · Version 1.3.1
+# Repo-Wizard · Version 1.3.2
 
 Start mit Python 3.11+, Git und GitHub CLI: `python3 automation/wizard.py`.
 Der Login erfolgt im GitHub-Browserdialog. Der Benutzer braucht Repository-Erstellung,
@@ -41,7 +41,6 @@ Meldungen stehen im Terminal und als Ereignisse in ~/.ds-wizard/events.jsonl
 Nach dem ersten Push mit `--repo OWNER/NAME --resume --apply --policy repair-close`
 fortsetzen. Das Git-Bundle unter ~/.ds-wizard/state/OWNER/NAME sichert den initialen
 Commit. Bei einem Fehler während der Repo-Erstellung den GitHub-Zustand prüfen;
-ein bereits existierendes fremdes Repo wird nicht übernommen. Bei Konflikten mit
-bestehenden Vorlagendateien bricht die Einrichtung vor der Repo-Erstellung ab.
+ein bereits existierendes fremdes Repo wird nicht übernommen. Bytegleiche Vorlagendateien aus `--source` werden übernommen. Bei abweichendem Inhalt oder einem symbolischen Verweis im Vorlagenziel nennt der Wizard den Pfad und bricht vor der Repo-Erstellung ab.
 Zur Rücknahme das erzeugte Ruleset und die zwei Workflows gezielt deaktivieren.
 Repository-Löschung ist eine gesonderte manuelle Entscheidung.

@@ -136,6 +136,24 @@ class RulesetReadback(unittest.TestCase):
                 (kit / src).write_bytes(b"lokaler Entwurf")
             with patch.object(repo_wizard, "KIT", sha):
                 repo_wizard.install_kit(kit, target)
+                # --source kann bereits die Inventarprüfung und ihr Skript enthalten.
+                script = target / "scripts/sync_repo.py"
+                workflow = target / ".github/workflows/inventory.yml"
+                inode = workflow.stat().st_ino
+                repo_wizard.install_kit(kit, target)
+                self.assertEqual(workflow.stat().st_ino, inode)
+                script.unlink()
+                workflow.write_bytes(b"eigene Aenderungen\n")
+                with self.assertRaisesRegex(ValueError, "Vorlagenkonflikt.*inventory.yml"):
+                    repo_wizard.install_kit(kit, target)
+                self.assertFalse(script.exists())
+                self.assertEqual(workflow.read_bytes(), b"eigene Aenderungen\n")
+                workflow.unlink()
+                workflow.symlink_to(kit / ".github/workflows/inventory.yml")
+                with self.assertRaisesRegex(ValueError, "Unsicheres Vorlagenziel"):
+                    repo_wizard.install_kit(kit, target)
+                workflow.unlink()
+                repo_wizard.install_kit(kit, target)
             self.assertIn("scripts/sync_repo.py", expected)
             self.assertIn(".github/workflows/inventory.yml", expected)
             self.assertEqual({dest: (target / dest).read_bytes() for dest in expected}, expected)

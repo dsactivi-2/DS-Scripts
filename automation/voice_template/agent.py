@@ -7,7 +7,7 @@ from pathlib import Path
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli
 from livekit.plugins import silero
 
-profile = json.loads(Path(__file__).with_name("profile.json").read_text())
+profile = json.loads(Path(__file__).with_name("profile.json").read_text(encoding="utf-8-sig"))
 server = AgentServer()
 
 
@@ -60,9 +60,14 @@ def make_agent(p):
             return Agent(instructions=base)
     else:
         selected = profiles[role]
-    kit = install(selected, model="pipeline")
-    agent = Agent(instructions=kit.voice_instructions(base), tools=kit.tools)
-    kit.bind(agent)
+    try:
+        kit = install(selected, model="pipeline")
+        agent = Agent(instructions=kit.voice_instructions(base), tools=kit.tools)
+        kit.bind(agent)
+    except Exception:
+        # Das optionale Paket hat unterschiedliche Fehler für Profildaten, Dateien und Adapter.
+        logging.getLogger(__name__).warning("Hormonprofil konnte nicht aktiviert werden. Gespräch startet mit dem Basisprofil.")
+        return Agent(instructions=base)
     return agent
 
 

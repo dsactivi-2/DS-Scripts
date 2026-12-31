@@ -24,14 +24,22 @@ RULE_NAME = "DS Wizard – main"
 
 
 def install_kit(kit, target):
+    missing = {}
     for src, dest in FILES.items():
         path = target / dest
-        if any(parent.is_symlink() for parent in path.parents):
+        if path.is_symlink() or any(parent.is_symlink() or (parent.exists() and not parent.is_dir())
+                                    for parent in path.parents):
             raise ValueError(f"Unsicheres Vorlagenziel: {dest}")
         try:
             content = subprocess.check_output(["git", "show", f"{KIT}:{src}"], cwd=kit)
         except subprocess.CalledProcessError as exc:
             raise ValueError(f"Vorlage {src} fehlt im Kit {KIT}.") from exc
+        if path.exists():
+            if not path.is_file() or path.read_bytes() != content:
+                raise ValueError(f"Vorlagenkonflikt im Quellrepository: {dest}")
+        else:
+            missing[path] = content
+    for path, content in missing.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("xb") as f:
             f.write(content)

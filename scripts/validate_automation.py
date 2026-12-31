@@ -1,4 +1,5 @@
 """Prüft eingecheckte Automatisierungen mit den Werkzeugen aus scripts/requirements.txt."""
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -11,8 +12,9 @@ def check(root, command, paths):
 
 
 def main():
-    root = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
-    files = [Path(s) for s in subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0") if s]
+    root = Path(os.fsdecode(subprocess.check_output(["git", "rev-parse", "--show-toplevel"]).removesuffix(b"\n")))
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).split(b"\0")
+    files = [Path(os.fsdecode(name)) for name in tracked if name]
     index = Path("scripts/workflow-templates.txt")
     templates = {Path(line.strip()) for line in (root / index).read_text(encoding="utf-8").splitlines()
                  if line.strip()} if index in files else set()

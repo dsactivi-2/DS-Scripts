@@ -1,6 +1,6 @@
 # Projektprüfung für DS-Scripts
 
-Plugin-Version 1.3.1. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
+Plugin-Version 1.3.2. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
 
 ## Lokal ausführen
 
@@ -9,7 +9,7 @@ Benötigt werden Git, Bash und Python 3.13. Befehle im Projektverzeichnis ausfü
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r automation/voice_template/requirements.txt automation/voice_template/voice_hormones-0.3.1-py3-none-any.whl
+python -m pip install PyYAML==6.0.5 -r automation/voice_template/requirements.txt automation/voice_template/voice_hormones-0.3.1-py3-none-any.whl
 bash plugins/ds-wizards/scripts/check.sh
 ```
 

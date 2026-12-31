@@ -1,4 +1,4 @@
-# Geführte Projektplanung · 1.1.3
+# Geführte Projektplanung · 1.1.4
 
 Im Interview und in der JSON-Antwortdatei wählt `kind` den Projekttyp. `1` entspricht Skript, `2` Workflow und `3` Dienst. JSON akzeptiert die Menünummer als Zahl oder Text und speichert den ausgeschriebenen Typ.
 

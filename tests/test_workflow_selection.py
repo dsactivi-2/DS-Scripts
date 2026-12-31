@@ -14,7 +14,8 @@ class WorkflowSelection(unittest.TestCase):
             workflow = ".github/workflows/ci.yml"
             template = "lint.yml"
             action = "examples/action.yml"
-            paths = [workflow, template, action, ".pre-commit-config.yaml", "examples/config.yml"]
+            raw_name = b"pruefung-\xff.py"
+            paths = [os.fsdecode(raw_name), workflow, template, action, ".pre-commit-config.yaml", "examples/config.yml"]
             for name in paths:
                 path = root / name
                 path.parent.mkdir(exist_ok=True, parents=True)
@@ -32,7 +33,9 @@ class WorkflowSelection(unittest.TestCase):
                 stub.chmod(0o755)
             env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"])
             for cwd in (root, root / "examples"):
-                output = subprocess.check_output([sys.executable, script], cwd=cwd, env=env, text=True)
+                output = subprocess.check_output([sys.executable, script], cwd=cwd, env=env)
+                self.assertIn(b"--select E9,F63,F7,F82 -- " + raw_name + b"\n", output)
+                output = os.fsdecode(output)
                 self.assertIn(f"{root} --builtin-schema vendor.github-workflows {workflow} {template}", output)
                 self.assertIn(f"{root} --builtin-schema vendor.github-actions {action}", output)
                 self.assertNotIn(".pre-commit", output)

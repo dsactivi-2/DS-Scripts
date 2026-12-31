@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "automation"))
 from agent_wizard import build
@@ -68,12 +68,30 @@ class LiveKitRuntime(unittest.TestCase):
                        stt="deepgram/nova-3", llm="openai/gpt-4o-mini", tts="cartesia/sonic-3:test")
         with tempfile.TemporaryDirectory() as tmp:
             worker = runpy.run_path(str(build(Path(tmp), profile) / "agent.py"))
-            for patch_data in (
-                {"gespraechsrolle": "unbekannt"}, {"gespraechsrolle": None}, {"gespraechsrolle": []},
-                {"gespraechsrolle": "individuell"}, {"gespraechsrolle": "individuell", "hormonprofil_toml": "["},
-                {"gespraechsrolle": "individuell", "hormonprofil_toml": "[meta]"},
-            ):
-                with self.subTest(data=patch_data), self.assertLogs(level="WARNING"):
-                    agent = worker["make_agent"](dict(profile, **patch_data))
+            entry = worker["entrypoint"]
+            inputs = [
+                ({"gespraechsrolle": "unbekannt"}, None), ({"gespraechsrolle": None}, None),
+                ({"gespraechsrolle": []}, None), ({"gespraechsrolle": "individuell"}, None),
+                ({"gespraechsrolle": "individuell", "hormonprofil_toml": "["}, None),
+                ({"gespraechsrolle": "individuell", "hormonprofil_toml": "[meta]"}, None),
+                ({"gespraechsrolle": "verkauf"}, FileNotFoundError("Profilressource fehlt")),
+                ({"gespraechsrolle": "support"}, ValueError("Ungültiger Profilwert")),
+                ({"gespraechsrolle": "recruiting"}, RuntimeError("Adapter nicht verfügbar")),
+            ]
+            for data, failure in inputs:
+                context = AsyncMock()
+                voice = Mock(start=AsyncMock())
+                with (self.subTest(data=data), self.assertLogs(level="WARNING"),
+                      patch.dict(entry.__globals__, profile=dict(profile, **data), session=lambda: voice),
+                      patch("voice_hormones.install", side_effect=failure) as install):
+                    asyncio.run(entry(context))
+                    if failure:
+                        install.assert_called_once()
+                    else:
+                        install.assert_not_called()
+                    voice.start.assert_awaited_once()
+                    context.connect.assert_awaited_once()
+                    voice.generate_reply.assert_called_once()
+                    agent = voice.start.await_args.kwargs["agent"]
                     self.assertIn("Testwissen", agent.instructions)
                     self.assertEqual(len(agent.tools), 0)
