@@ -13,6 +13,9 @@ import sys
 import tomllib
 
 
+MANIFEST_FIELDS = ("name", "description", "version")
+
+
 def verify(directory):
     root = Path(subprocess.check_output(
         ["git", "-C", directory, "rev-parse", "--show-toplevel"], text=True).strip())
@@ -74,14 +77,29 @@ def validate_skill(skill):
         raise ValueError(f"Skill-Metadaten oder Anweisungen fehlen in {skill}")
 
 
+def read_manifest(path):
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(f"{path}: Ungültiges UTF-8-JSON ({exc}).") from exc
+    if not isinstance(manifest, dict):
+        raise ValueError(f"{path}: Das Plugin-Manifest muss ein JSON-Objekt sein.")
+    for key in MANIFEST_FIELDS:
+        value = manifest.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{path}: Das Feld '{key}' benötigt einen nicht leeren Text.")
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", manifest["name"]):
+        raise ValueError(f"{path}: Das Feld 'name' erlaubt Kleinbuchstaben, Ziffern "
+                         "und einzelne Bindestriche zwischen Namensteilen.")
+    return manifest
+
+
 def plugin(directory):
-    codex, claude = [json.loads((directory / folder / "plugin.json").read_text(encoding="utf-8-sig"))
-                    for folder in (".codex-plugin", ".claude-plugin")]
-    for key in ("name", "description", "version"):
-        if not codex.get(key) or codex[key] != claude.get(key):
+    codex, claude = (read_manifest(directory / folder / "plugin.json")
+                     for folder in (".codex-plugin", ".claude-plugin"))
+    for key in MANIFEST_FIELDS:
+        if codex[key] != claude[key]:
             raise ValueError(f"Plugin-Manifeste widersprechen sich bei {key}.")
-    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", codex["name"]):
-        raise ValueError("Pluginname ungültig.")
     skills = sorted((directory / "skills").glob("*/SKILL.md"))
     if not skills:
         raise ValueError("Keine Skills gefunden.")
