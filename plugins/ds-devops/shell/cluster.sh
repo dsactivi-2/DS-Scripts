@@ -35,11 +35,14 @@ if [[ $engine == k3s && $mode == --apply ]]; then
   [[ $config == /etc/rancher/k3s/config.yaml ]] || { echo 'K3s liest /etc/rancher/k3s/config.yaml.' >&2; exit 1; }
   : "${INSTALL_K3S_VERSION:?Für --apply den vorgesehenen K3s-Release-Tag setzen.}"
 fi
-"$python" -I "$helper" "$engine" "$config" "$role" "$mode"
-[[ $mode == --apply ]] || exit 0
 if [[ $engine == kubeadm ]]; then
-  kubeadm "$verb" --dry-run --config "$config"
+  binary=$("$python" -I "$helper" kubeadm "$config" "$role" "$mode")
+  [[ $mode == --apply ]] || exit 0
+  "$binary" "$verb" --dry-run --config "$config"
+  cmd=("$binary" "$verb" --config "$config")
 else
+  "$python" -I "$helper" k3s "$config" "$role" "$mode"
+  [[ $mode == --apply ]] || exit 0
   binary=$("$python" -I "$helper" binary "$binary" "$INSTALL_K3S_VERSION")
   unit=/etc/systemd/system/$service.service
   if ! systemctl cat "$service" >/dev/null 2>&1; then

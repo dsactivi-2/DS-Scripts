@@ -1,5 +1,9 @@
 # Changelog
 
+## DevOps 1.0.5
+
+Die Clusterprüfung kontrolliert vor dem privilegierten kubeadm-Aufruf Eigentümer und Rechte der ausführbaren Datei und ihrer Verzeichnisse. Validierung, Trockenlauf und Einrichtung verwenden denselben aufgelösten Pfad. K3s akzeptiert für weitere Control Planes und Worker sowohl `token-file` als auch `token`. Die Diagnose enthält keine Tokenwerte. [Prüfbelege zu PR 5](docs/pruefung-pr5.md)
+
 ## Wizards 1.3.2, Engineering 1.1.4 und DevOps 1.0.4
 
 Die Cluster-Vorschau validiert die Knotenrolle für K3s und kubeadm. Sie beendet sich mit einer Diagnose, wenn die Konfiguration fehlt. Für eine reine Befehlsvorschau ist `--plan` vorgesehen. Bei der Einrichtung prüft der Assistent die Herkunft des Binärpfads und die Zugriffsrechte aller geladenen K3s-Dateien. Der Host-Assistent kontrolliert fail2ban am Ziel und nimmt eine verworfene Regel vor dem Dienststart zurück.
