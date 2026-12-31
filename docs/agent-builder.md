@@ -1,0 +1,37 @@
+# Codex Agent_Builder 1.0.0
+
+Der Builder erstellt und vergleicht lokale Codex-Zielprofile. Weitere Skills führen durch LiveKit-Builds, die Gesprächssteuerung und den Umbau eines bestehenden Agenten. Das Repository enthält den Builder. Ein passender Zielagent entsteht erst durch einen Bauauftrag.
+
+## Lokal starten
+
+Auf macOS oder Linux mit Python 3.11+, Git, angemeldetem Codex und Zugriff auf das private Repository:
+
+```bash
+git clone --single-branch --branch feature/agent-builder-v1 https://github.com/dsactivi-2/DS-Scripts.git DS-Agent-Builder
+cd DS-Agent-Builder
+python3 -m unittest discover -s tests -p test_agent_builder.py -v
+codex plugin marketplace add .
+codex plugin add ds-agent-builder@ds-wizards-catalog
+cd plugins/ds-agent-builder
+codex
+```
+
+Der eigene Checkout lässt andere Projektordner unberührt. Unter Windows eignet sich WSL für den bestehenden LiveKit-Wizard. Aus dem Builder-Ordner kannst du sagen: „Nutze den Skill agent-builder. Führe das Interview für einen fiktiven Firmenassistenten. Verwende ein temporäres Verzeichnis und simuliere alle externen Aktionen.“ Der Codex-Login und seine Modellverbindung werden nur für die Unterhaltung gebraucht. Der Python-Test läuft offline mit der Standardbibliothek.
+
+## Bauen und schnell umbauen
+
+Vom Repository-Stamm zeigt `python3 plugins/ds-agent-builder/tools/builder.py roles` die Fachmethoden. `build --help` listet die Felder. Name, Ziel, Methode und ein Ausgabeordner sind erforderlich. Mit wiederholtem `--source` liest der Builder ausdrücklich ausgewählte lokale Markdown- oder Textdateien ein. `--tool` dokumentiert eine gewünschte Anbindung. Die tatsächliche Verbindung, Authentifizierung und Tests gegen das Zielsystem sind separate Arbeit. Wähle für echte Firmenquellen einen privaten Ausgabeordner außerhalb des Git-Checkouts.
+
+Jeder Build liefert den Pfad zu seiner Inhaltsversion mit AGENTS.md, profile.json und den gewählten Wissensdateien. Ändere eine Rolle oder Quelle und rufe build mit demselben Ausgabeordner erneut auf. Mit `diff ALTER_PFAD NEUER_PFAD` siehst du Änderungen an Instruktionen, Rollen und Wissen. Zum Rücknehmen startest du Codex im früheren Versionsordner. Einen erzeugten Build kannst du unabhängig vom Builder entfernen.
+
+## Voice, Hormone und Dinko
+
+Für LiveKit aus dem Checkout `python3 automation/agent_wizard.py new` ausführen, Geschäftsdaten und Modellkennungen auswählen und anschließend mit `check` und `build` dieselbe Agentenkennung prüfen und bauen. Dieser Wizard erzeugt die Kaskade. Für native Echtzeitmodelle zuerst den bestehenden Dinko-Einstieg untersuchen. Ein Wechsel des Modellnamens allein ändert die Architektur nicht.
+
+Für einen späteren Dinko-Umbau klone Dinko, voice-hormones und voice-hormones-berater neben DS-Agent-Builder. Führe im DS-Scripts-Stamm zuerst `python3 plugins/ds-agent-builder/tools/builder.py inspect-dinko ../Dinko_pet_13_hormoni` aus. Das Werkzeug liest die versionierten Einstiege im Arbeitsbaum und listet Funktionen und lokale Importe auf. Es startet keinen Worker. Gib Codex den lokalen Pfad und die neue Rolle. Der Skill dinko-umbau erarbeitet das Inventar und die Übernahmematrix, gespraechslage führt durch Profilwahl, Adapter und Tests. Kein Build braucht Produktionsschlüssel. Für einen echten Anruf sind die benötigten Testzugänge und ein gesonderter Audio-Test erforderlich.
+
+[Entscheidungshilfe zu Graph-Memory und Firmenwissen](../plugins/ds-agent-builder/knowledge/memory.md)
+
+[Paket, Profile und Adapter](https://github.com/dsactivi-2/voice-hormones/blob/f29234dbfefed66a1cfc71b4f6962caa5906f8e6/docs/ADAPTER.md)
+
+[Berater-Skill für Dosierung](https://github.com/dsactivi-2/voice-hormones-berater/blob/56c70ff0e1302cf618fca731dc5c3d42a4369aaa/skills/voice-hormones-dosierung/SKILL.md)

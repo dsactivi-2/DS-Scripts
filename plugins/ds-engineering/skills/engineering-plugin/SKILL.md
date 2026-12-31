@@ -20,6 +20,13 @@ description: Use when building or upgrading Codex and Claude plugins, agent inst
 - `automation/voice_template/requirements.txt`
 - `automation/wizard.py`
 - `automation/wizard_common.py`
+- `plugins/ds-agent-builder/.claude-plugin/plugin.json`
+- `plugins/ds-agent-builder/.codex-plugin/plugin.json`
+- `plugins/ds-agent-builder/knowledge/memory.md`
+- `plugins/ds-agent-builder/skills/agent-builder/SKILL.md`
+- `plugins/ds-agent-builder/skills/dinko-umbau/SKILL.md`
+- `plugins/ds-agent-builder/skills/gespraechslage/SKILL.md`
+- `plugins/ds-agent-builder/tools/builder.py`
 - `plugins/ds-devops/.claude-plugin/plugin.json`
 - `plugins/ds-devops/.codex-plugin/plugin.json`
 - `plugins/ds-devops/agents/devops.md`
@@ -51,6 +58,7 @@ description: Use when building or upgrading Codex and Claude plugins, agent inst
 - `scripts/requirements.txt`
 - `scripts/sync_repo.py`
 - `scripts/validate_automation.py`
+- `tests/test_agent_builder.py`
 - `tests/test_devops.py`
 - `tests/test_engineering_tools.py`
 - `tests/test_inventory.py`
