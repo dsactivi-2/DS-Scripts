@@ -18,6 +18,10 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 | `AGENTS.md` | Regeln für die Arbeit mit Coding-Agents in diesem Repo |
 | `CHANGELOG.md` | Änderungsübersicht |
 
+## Einen Agenten im Checkout planen
+
+Starte `codex` im Ordner DS-Scripts. Mit „Nutze $builder-einstieg und plane mit mir die Telefonannahme einer Hotelrezeption“ beginnst du das Bauinterview. Das Ergebnis ist ein Plan im Chat. Wenn das Plugin `ds-agent-builder` installiert ist, nutzt der Einstieg dessen Bauinterview. Ein Profil entsteht bei einem eigenen Bauauftrag mit Zielordner.
+
 ## Enthaltene Skripte
 
 | Skript | Datei | Doku |
