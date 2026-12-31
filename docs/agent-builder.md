@@ -1,6 +1,8 @@
-# Codex Agent_Builder 1.1.0
+# Profilgenerator für acht Rollen · DS Agent Builder
 
 Der Builder erstellt und vergleicht lokale Codex-Zielprofile. Weitere Skills führen durch LiveKit-Builds, die Gesprächssteuerung und den Umbau eines bestehenden Agenten. Das Repository enthält den Builder. Ein passender Zielagent entsteht erst durch einen Bauauftrag.
+
+Der gemeinsame [Profilgenerator für acht Rollen](../plugins/ds-agent-builder/tools/builder.py) erzeugt jeweils ein Zielprofil. [Codex Voice Agent Builder](voice-builder-profil.md) ist das spezialisierte, startbare Entwicklungsprofil für Sprache. Sein eigener [Planungseinstieg](../plugins/ds-agent-builder/tools/voice_builder.py) und seine [Shell-Befehle](../plugins/ds-agent-builder/shell/voice-builder.sh) sind separat benannt.
 
 ## Lokal starten
 

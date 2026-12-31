@@ -41,7 +41,7 @@ def main():
     elif option in agent:
         script, args = "agent_wizard.py", agent[option].copy()
         if option == "6":
-            template = input("Optionaler Pfad zum Vorlagenprofil: ").strip()
+            template = input("Optionales Voice-Profil oder Fachprofil (Versionsordner oder profile.json): ").strip()
             if template:
                 args += ["--from-profile", template]
     else:

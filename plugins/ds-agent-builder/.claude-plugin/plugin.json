@@ -1,5 +1,5 @@
 {
   "name": "ds-agent-builder",
-  "version": "1.1.0",
-  "description": "Modulare Agenten planen, lokal bauen und Dinko für andere Einsätze vorbereiten."
+  "version": "1.2.0",
+  "description": "Plane modulare Sprachagenten, vergleiche ihre Audioarchitektur und prüfe Werkzeuge, Gesprächslagen und Dinko-Umbauten."
 }

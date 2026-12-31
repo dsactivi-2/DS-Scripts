@@ -8,8 +8,10 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from zipfile import BadZipFile
 
 from connectors import CATALOG, LIVEKIT_REQUIREMENT
+from template_source import automation_directory
 
 ROLES = json.loads((Path(__file__).resolve().parents[1] / "knowledge/rollen.json").read_text())
 
@@ -34,6 +36,12 @@ def build(args):
         "Bestätige eine externe Aktion erst anhand ihres Ergebnisses.\n"
     )
     files = {"AGENTS.md": instructions, "profile.json": json.dumps(profile, ensure_ascii=False, indent=2)}
+    if "wissen-nachschlagen" in args.tool:
+        if not sources:
+            raise ValueError("wissen-nachschlagen benötigt mindestens eine freigegebene Quelle über --source.")
+        with automation_directory() as automation:
+            files["lookup_knowledge.py"] = (automation / "voice_template/voice_runtime/lookup.py").read_text(encoding="utf-8")
+        files["AGENTS.md"] += "\nLokales Werkzeug für freigegebene Quellen: python3 lookup_knowledge.py 'Suchfrage'. Belege mit Quelldatei nennen.\n"
     if args.connector:
         enabled = sorted(set(args.connector))
         profile["connectors"] = enabled
@@ -159,5 +167,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, SyntaxError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, SyntaxError, BadZipFile, subprocess.CalledProcessError) as error:
         sys.exit(f"Builder abgebrochen: {error}")

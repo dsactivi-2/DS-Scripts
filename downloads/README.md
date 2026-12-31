@@ -1,5 +1,9 @@
 # Downloadpakete
 
+## Codex Voice Agent Builder
+
+[Codex-Voice-Agent-Builder-1.2.0.zip](Codex-Voice-Agent-Builder-1.2.0.zip) enthält das lokale Entwicklungsprofil, seine sechs Skills, die modularen Vorlagen, die Browseransicht und die Werkzeuge für Training und Vergleiche. [Bedienung und Selbsttest](../docs/voice-builder-profil.md)
+
 ## Aktueller Prüfstand
 
 - [DS-Scripts-c54058098572.zip](DS-Scripts-c54058098572.zip)

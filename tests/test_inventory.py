@@ -12,7 +12,7 @@ class Inventory(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             for name in ("plugins", ".agents", ".claude-plugin"):
-                shutil.copytree(source / name, root / name)
+                shutil.copytree(source / name, root / name, ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
             for name in ("AGENTS.md", "CLAUDE.md"):
                 (root / name).write_text("Eigene Anweisung\n")
             live = root / "voice/agents/CLAUDE.md"
@@ -41,6 +41,10 @@ class Inventory(unittest.TestCase):
             self.assertEqual(run("--check").returncode, 0)
             docs = [root / "AGENTS.md", root / "CLAUDE.md", *root.glob("plugins/*/skills/*/SKILL.md")]
             for page in docs:
+                if page.is_relative_to(root / "plugins/ds-agent-builder/skills"):
+                    self.assertIn("- `werkzeugvertrag`", page.read_text())
+                    self.assertNotIn("neu.sh", page.read_text())
+                    continue
                 self.assertIn("neu.sh", page.read_text())
                 self.assertEqual(page.read_text().count(f"- `{plugin_policy.relative_to(root)}`"), 1)
             for page in [root / "README.md", policy, *root.glob("plugins/*/agents/*.md")]:

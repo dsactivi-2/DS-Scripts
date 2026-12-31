@@ -37,6 +37,7 @@ def main():
                or p.name in {"SKILL.md", "plugin.json", "Dockerfile", "requirements.txt"}
                or (p.parts[0] == "plugins" and p.suffix == ".md" and {"agents", "knowledge"} & set(p.parts))]
     outputs = {}
+    skill_indices = {}
     manifests = [p for p in files if len(p.parts) == 4 and p.parts[0] == "plugins" and p.parts[2:] == (".codex-plugin", "plugin.json")]
     for p in manifests:
         plugin = p.parents[1]
@@ -49,6 +50,10 @@ def main():
         if not skills:
             raise ValueError(f"Kein SKILL.md in {plugin}")
         targets.update(skills)
+        if plugin / ".codex-plugin/inventory.compact" in files:
+            own_index = [f"- `{s.parent.name}`" for s in skills]
+            skill_indices.update({s: own_index for s in skills})
+            skill_indices[plugin / "AGENTS.md"] = own_index
         targets.update(s for s in files if s.is_relative_to(plugin) and
                        (s.name in {"README.md", "AGENTS.md", "CLAUDE.md"} or policy(s)
                         or (s.parent == plugin / "agents" and s.suffix == ".md")))
@@ -59,7 +64,7 @@ def main():
         payload.update({key: meta[key] for key in ("name", "description", "version")})
         outputs[mirror] = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     for p in targets:
-        outputs[p] = section(p, entries)
+        outputs[p] = section(p, skill_indices.get(p, entries))
     for codex, path in [(True, ".agents/plugins/marketplace.json"), (False, ".claude-plugin/marketplace.json")]:
         p = Path(path)
         if not p.is_file() or p.with_name("inventory.enabled") not in files:

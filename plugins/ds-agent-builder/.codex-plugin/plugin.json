@@ -1,1 +1,11 @@
-{"name":"ds-agent-builder","version":"1.1.0","description":"Modulare Agenten planen, lokal bauen und Dinko für andere Einsätze vorbereiten.","skills":"./skills/"}
+{
+  "name": "ds-agent-builder",
+  "version": "1.2.0",
+  "description": "Plane modulare Sprachagenten, vergleiche ihre Audioarchitektur und prüfe Werkzeuge, Gesprächslagen und Dinko-Umbauten.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Voice Agent Builder",
+    "shortDescription": "Bauinterview, modulare LiveKit-Vorlagen und Gesprächsauswertung",
+    "category": "Developer Tools"
+  }
+}

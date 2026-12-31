@@ -1,62 +1,31 @@
-"""LiveKit Cloud worker. Profile, knowledge and runtime are versioned together."""
+"""Einstieg für python agent.py start und die LiveKit-Worker-CLI."""
 
 import json
+import sys
 from pathlib import Path
-from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli
-from livekit.plugins import silero
 
-profile = json.loads(Path(__file__).with_name("profile.json").read_text())
+# Die geprüfte Build-Fassung bleibt auch beim lokalen Start frei von Bytecode-Dateien.
+sys.dont_write_bytecode = True
+
+from livekit.agents import AgentServer, JobContext, cli
+
+from voice_runtime.factory import make_agent as make_agent
+from voice_runtime.lifecycle import start_call
+from voice_runtime.models import create_session
+from voice_runtime.prompts import instructions as instructions
+from voice_runtime.state import new_state
+
+profile = json.loads(Path(__file__).with_name("profile.json").read_text(encoding="utf-8"))
 server = AgentServer()
 
 
-def instructions(p):
-    return (
-        f"Du bist {p['name']}. Persona: {p['persona']}. "
-        f"Sprich Deutsch und verwende konsequent die Anrede {p['address']}. "
-        f"Stil: {p['style']}. Produkt: {p['product']}. Gesprächsziel: {p['goal']}. "
-        "Weise dich als KI-Assistent aus. Nutze für Produktangaben nur das folgende "
-        "Produktwissen. Sage offen, wenn eine Information fehlt. "
-        "Bestätige keine Buchung, Bestellung oder Aktion in einem Fremdsystem.\n\n"
-        + p["knowledge"]
-    )
-
-
 def session():
-    return AgentSession(
-        stt=profile["stt"],
-        llm=profile["llm"],
-        tts=profile["tts"],
-        vad=silero.VAD.load(),
-    )
-
-
-def make_agent(p):
-    base = instructions(p)
-    role = p.get("gespraechsrolle", "aus")
-    if role == "aus":
-        return Agent(instructions=base)
-    from voice_hormones import install
-    profiles = {"verkauf": "stepsales_de", "support": "support_de", "recruiting": "recruiting_de"}
-    # Dieser Worker verwendet die STT/LLM/TTS-Kette, auch bei einem OpenAI-Modell.
-    if role == "individuell":
-        import tomllib
-        from voice_hormones import HormoneProfile
-
-        selected = HormoneProfile.from_dict(tomllib.loads(p["hormonprofil_toml"]))
-    else:
-        selected = profiles[role]
-    kit = install(selected, model="pipeline")
-    agent = Agent(instructions=kit.voice_instructions(base), tools=kit.tools)
-    kit.bind(agent)
-    return agent
+    return create_session(profile, new_state(profile))
 
 
 @server.rtc_session(agent_name=profile["id"])
 async def entrypoint(ctx: JobContext):
-    voice = session()
-    await voice.start(room=ctx.room, agent=make_agent(profile))
-    await ctx.connect()
-    voice.generate_reply(instructions="Begrüße die Person kurz und stelle dich vor.")
+    await start_call(ctx, profile)
 
 
 if __name__ == "__main__":

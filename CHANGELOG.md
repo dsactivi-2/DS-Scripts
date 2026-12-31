@@ -1,5 +1,9 @@
 # Changelog
 
+## Codex Voice Agent Builder 1.2.0
+
+Eigenständiges Codex-Profil mit sechs Skills, Shell, reproduzierbarer ZIP und lokaler React-Ansicht. Der spezialisierte Voice-Planer und der gemeinsame Generator für acht Rollen haben eigene Einstiege. Die Sprachvorlage besteht aus austauschbaren Runtime-Modulen mit separatem Zustand pro Anruf. Ein optionaler n8n-Rückruf erhält einen eigenen Vertrag. Synthetische Trainingsfälle, Messungen und ein Wissensvergleich machen Verbesserungen prüfbar. Die ausgewählte ECC-Anleitung stammt aus Version 2.2.3 und liegt mit MIT-Lizenz bei.
+
 ## [Unreleased]
 
 ### Added
