@@ -56,5 +56,6 @@ Für Verkaufs-, Support- und Recruiting-Worker die Gesprächsrolle prüfen. Best
 - `tests/test_livekit_runtime.py`
 - `tests/test_project_plan.py`
 - `tests/test_wizards.py`
+- `tests/test_workflow_selection.py`
 - `userscripts/github-oc-autocomplete.user.js`
 <!-- repo-inventar:ende -->
