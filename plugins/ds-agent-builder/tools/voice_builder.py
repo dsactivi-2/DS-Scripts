@@ -106,6 +106,25 @@ def validate_skill_header(header, name):
         raise ValueError(f"Skill-Kopf unvollständig: {name}")
 
 
+def validate_shell_examples(body, name):
+    fence = None
+    shell = False
+    for line in body.splitlines():
+        match = re.fullmatch(r"[ \t]*(`{3,}|~{3,})(.*)", line)
+        if fence is None:
+            if match:
+                marker, info = match.groups()
+                if marker.startswith("`") and "`" in info:
+                    continue
+                fence = marker
+                language = info.split()
+                shell = bool(language and language[0] in {"bash", "sh", "zsh"})
+        elif match and match[1].startswith(fence) and not match[2].strip():
+            fence = None
+        elif shell and re.search(r"\$\{?(?:CLAUDE_\w+|ARGUMENTS)\b", line):
+            raise ValueError(f"Shell-Beispiel setzt eine hostspezifische Variable voraus: {name}")
+
+
 def validate_skills(skill_dir):
     discovered = {path.parent.name for path in skill_dir.glob("*/SKILL.md")}
     if discovered != SKILLS:
@@ -116,9 +135,7 @@ def validate_skills(skill_dir):
         if not end:
             raise ValueError(f"Skill-Kopf unvollständig: {name}")
         validate_skill_header(header, name)
-        for command in re.findall(r"^```(?:bash|sh|zsh)\s*\n(.*?)^```", body, re.M | re.S):
-            if re.search(r"\$\{?(?:CLAUDE_\w+|ARGUMENTS)\b", command):
-                raise ValueError(f"Shell-Beispiel setzt eine hostspezifische Variable voraus: {name}")
+        validate_shell_examples(body, name)
 
 
 def validate_ecc_sources(skill_dir):

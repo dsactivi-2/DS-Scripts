@@ -84,6 +84,16 @@ class LiveKitRuntime(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(agent.tools, [])
             self.assertFalse((target / "voice_runtime/callback.py").exists())
 
+    async def test_worker_cli_and_registered_call_read_utf8_bom(self):
+        target = build(self.root, dict(self.profile, name="Léna"))
+        path = target / "profile.json"
+        path.write_text(path.read_text(encoding="utf-8"), encoding="utf-8-sig")
+        cli = subprocess.run([sys.executable, target / "agent.py", "--help"], capture_output=True, text=True)
+        self.assertEqual(cli.returncode, 0, cli.stderr)
+        with loaded_worker(target) as worker:
+            _, agent, _ = await self.start_registered(worker)
+            self.assertIn("Léna", agent.instructions)
+
     async def test_conversation_roles_and_build_contents(self):
         custom = files("voice_hormones.profiles").joinpath("support_de.toml").read_text()
         for role, situation in [("verkauf", "kaufsignal"), ("support", "problem_klar"),
@@ -174,3 +184,67 @@ class LiveKitRuntime(unittest.IsolatedAsyncioTestCase):
             assignment = exchange.await_args.args[2]
             self.assertEqual((assignment.tenant_id, assignment.lead_id, assignment.call_id),
                              ("hotel", "testgast", "testanruf"))
+
+    async def test_damaged_optional_role_preserves_call_and_registered_tools(self):
+        data = dict(self.profile, tools_requested=["wissen-nachschlagen", "n8n-callback"], tenant_id="hotel")
+        metadata = json.dumps({"callback": {"tenant_id": "hotel", "lead_id": "gast", "call_id": "anruf"}})
+        with loaded_worker(build(self.root, data)) as worker:
+            for damaged in (
+                {"gespraechsrolle": "unbekannt"}, {"gespraechsrolle": None}, {"gespraechsrolle": []},
+                {"gespraechsrolle": "individuell"}, {"gespraechsrolle": "individuell", "hormonprofil_toml": "["},
+                {"gespraechsrolle": "individuell", "hormonprofil_toml": "[meta]"},
+                {"gespraechsrolle": "individuell", "hormonprofil_toml": 'meta = "falsch"\nhormones = {}\ntexts = {}'},
+            ):
+                with self.subTest(damaged=damaged):
+                    with self.assertRaises(ValueError):
+                        build(self.root, dict(data, **damaged))
+                    with patch.dict(worker["profile"], damaged), self.assertLogs("voice_runtime.state", "WARNING"):
+                        session, agent, _ = await self.start_registered(worker, metadata)
+                    self.assertIsNone(session.userdata.hormones)
+                    self.assertIn("Beispielwissen", agent.instructions)
+                    self.assertEqual({tool.id for tool in agent.tools}, {"lookup_knowledge", "request_callback"})
+            with (patch.dict(worker["profile"], gespraechsrolle="support"), patch.dict(sys.modules, voice_hormones=None),
+                  self.assertLogs("voice_runtime.state", "WARNING")):
+                session, agent, _ = await self.start_registered(worker, metadata)
+            self.assertIsNone(session.userdata.hormones)
+            self.assertEqual({tool.id for tool in agent.tools}, {"lookup_knowledge", "request_callback"})
+
+    async def test_optional_kit_errors_preserve_registered_call_and_business_tools(self):
+        data = dict(self.profile, gespraechsrolle="support", role="hotel", method="Gastwunsch klären",
+                    tools_requested=["wissen-nachschlagen", "n8n-callback"], tenant_id="hotel")
+        metadata = json.dumps({"callback": {"tenant_id": "hotel", "lead_id": "gast", "call_id": "anruf"}})
+        history = ChatContext()
+        history.add_message(role="user", content="Wie ist der Stand meines Rückrufs?")
+        context = SimpleNamespace(speech_handle=SimpleNamespace(interrupted=False),
+                                  session=SimpleNamespace(user_state="listening", history=history))
+        with (loaded_worker(build(self.root, data)) as worker,
+              patch.dict(os.environ, N8N_CALLBACK_URL="https://example.invalid/test", N8N_CALLBACK_TOKEN="test")):
+            calls = []
+            for method in ("install", "HormoneKit.voice_instructions", "HormoneKit.bind"):
+                with self.subTest(method=method):
+                    with (patch(f"voice_hormones.{method}", side_effect=RuntimeError("Testfehler")) as failed,
+                          self.assertLogs("voice_runtime", "WARNING")):
+                        session, agent, _ = await self.start_registered(worker, metadata)
+                    failed.assert_called_once()
+                    self.assertIsNone(session.userdata.hormones)
+                    self.assertEqual(agent.instructions, worker["instructions"](data))
+                    tools = {tool.id: tool for tool in agent.tools}
+                    self.assertEqual(set(tools), {"lookup_knowledge", "request_callback"})
+                    self.assertEqual((await tools["lookup_knowledge"]("Beispielwissen"))["status"], "gefunden")
+                    with patch("voice_runtime.callback._exchange", new_callable=AsyncMock, return_value="absent") as exchange:
+                        self.assertEqual((await tools["request_callback"](context))["status"], "not_recorded")
+                    exchange.assert_awaited_once()
+                    assignment, operation = exchange.await_args.args[-2:]
+                    self.assertEqual((assignment.tenant_id, assignment.lead_id, assignment.call_id, operation),
+                                     ("hotel", "gast", "anruf", "status"))
+                    if method == "HormoneKit.bind":
+                        self.assertIsNot(agent, failed.call_args.args[0])
+                    calls.append(session)
+            healthy, agent, _ = await self.start_registered(worker, metadata)
+            self.assertEqual(len({id(call.userdata) for call in [*calls, healthy]}), 4)
+            self.assertIsNotNone(healthy.userdata.hormones)
+            self.assertIn("update_hormones", {tool.id for tool in agent.tools})
+            with self.assertRaisesRegex(ValueError, "Pflichtmodul fehlt: knowledge"):
+                worker["make_agent"](dict(data, knowledge=" "))
+            with self.assertRaisesRegex(ValueError, "tenant-id"):
+                worker["make_agent"](dict(data, tenant_id=""))

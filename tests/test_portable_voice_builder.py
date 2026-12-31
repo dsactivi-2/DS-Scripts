@@ -60,8 +60,30 @@ class BuilderMetadataTest(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(message, result.stderr)
 
+    def test_selftest_checks_indented_shell_fences(self):
+        skill = self.profile / "skills/agent-builder/SKILL.md"
+        original = skill.read_text(encoding="utf-8")
+        for marker, language, variable in (("```", "bash", "$CLAUDE_PLUGIN_ROOT"), ("~~~", "sh", "${ARGUMENTS}"),
+                                           ("````", "zsh", "$ARGUMENTS")):
+            with self.subTest(language=language):
+                skill.write_text(original + f'\n1. Prüfe die Ausgabe.\n\n   {marker}{language}\n'
+                                 f'   echo "{variable}"\n   {marker}\n', encoding="utf-8")
+                result = self.call("selftest")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("hostspezifische Variable voraus: agent-builder", result.stderr)
+
+        skill.write_text(original + '\n   ````markdown\n   ```sh\n   echo "$ARGUMENTS"\n   ```\n   ````\n'
+                         '   ~~~bash\n   echo "$datei"\n   ~~~~\nText zu `$CLAUDE_PLUGIN_ROOT`.\n', encoding="utf-8")
+        result = self.call("selftest")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 
 class ReportComparisonTest(unittest.TestCase):
+    def test_file_selection_and_deep_reports(self):
+        result = subprocess.run(["node", "--test", REPO / "tests/report_comparison.mjs"],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_distinct_report_paths_and_values(self):
         script = """import { reportRows } from './report-rows.mjs';
                     console.log(JSON.stringify(Object.fromEntries(reportRows(JSON.parse(process.argv[1])))));"""

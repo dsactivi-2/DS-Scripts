@@ -2,7 +2,7 @@
 
 Die Builder-Vorlage registriert das LiveKit-Sprachwerkzeug `request_callback` für genau einen Anruf. Nach ausdrücklicher Bestätigung trägt der n8n-Workflow einen Rückrufauftrag in die PostgreSQL-Tabelle `voice_callback.requests` ein. Dort sieht das zuständige Team den zugeordneten Lead, die Auftragskennung und den Eingangszeitpunkt. Einen Rückruf durchführen und seinen Abschluss vermerken kann das Team im anschließenden Arbeitsablauf.
 
-Der Codex Voice Agent Builder 1.3.1 verwendet Version 1 des Toolvertrags. Zum n8n-Workflow `n8n-rueckruf.json` gehören das PostgreSQL-Schema `n8n-rueckruf.sql` und die Aktualisierung `n8n-rueckruf-upgrade.sql` für bestehende Installationen. Im entpackten Builder liegen diese Dateien unter `integrations/`, im DS-Scripts-Checkout unter `plugins/ds-agent-builder/integrations/`.
+Der Codex Voice Agent Builder 1.3.2 verwendet Version 1 des Toolvertrags. Zum n8n-Workflow `n8n-rueckruf.json` gehören das PostgreSQL-Schema `n8n-rueckruf.sql` und die Aktualisierung `n8n-rueckruf-upgrade.sql` für bestehende Installationen. Im entpackten Builder liegen diese Dateien unter `integrations/`, im DS-Scripts-Checkout unter `plugins/ds-agent-builder/integrations/`.
 
 ## Verhalten im Gespräch
 
@@ -61,7 +61,7 @@ Die Workflow-Anmeldung darf Zuordnungen lesen und Rückrufaufträge eintragen. E
 ## Bestehende Installation aus 1.2.0 oder 1.3.0 aktualisieren
 
 1. Richte zuerst die mandantengebundene Backend-Rolle und ihre Eintragsregel aus Schritt 3 ein. Verwende diese Anmeldung für neue Zuordnungen. Plane für einen vorhandenen Aufbewahrungsprozess auch dessen mandantengebundene Lese- und Löschregeln ein, falls er bislang als Eigentümer arbeitet.
-2. Führe `n8n-rueckruf-upgrade.sql` als Tabelleneigentümer aus. Die Transaktion erzwingt die Zeilenregeln auf beiden Tabellen und erweitert die Formatprüfung. Vorhandene Zuordnungen, Rückrufaufträge und ihre UUIDv5-Kennungen bleiben verwendbar.
+2. Führe `n8n-rueckruf-upgrade.sql` als Tabelleneigentümer aus. Es ergänzt eine fehlende UUID-Prüfung und erkennt die mitgelieferten Formatregeln auch unter einem geänderten Namen. Bei einer eigenen Prüfung auf `request_id` oder einem anderweitig belegten Standardnamen bricht die Transaktion ab. PostgreSQL nennt Namen und Definition der betroffenen Regel. Gleiche sie mit den benötigten UUID-Formaten ab, bevor du eine angepasste Migration ausführst. Vorhandene Zuordnungen, Rückrufaufträge und ihre UUIDv5-Kennungen bleiben verwendbar.
 3. Übernimm aus `n8n-rueckruf.json` die aktualisierte Abfrage in **Rückruf eintragen → Query** und **Auftragsstand lesen → Query**. Veröffentliche den konfigurierten Workflow. Danach kann ein Aufrufer eine UUIDv4 für Status und Eintragung verwenden.
 
 Prüfe die wirksamen Zeilenregeln als gewöhnlicher Tabelleneigentümer. Beide Spalten müssen nach dem Upgrade `true` ergeben.
@@ -107,6 +107,14 @@ python -B -m unittest discover -s tests -p test_voice_callback.py -v
 ```
 
 Die 16 Vertragstests verwenden den Tool-Dispatcher aus LiveKit Agents 1.9.7, einen lokalen Testempfänger und die beiden SQL-Abfragen aus der n8n-Datei. Ein Test startet eine lokale `AgentSession` und gibt eine transkribierte Äußerung an den normalen Sitzungsablauf. Parallel zugestellte Aufträge ergeben in der SQLite-Testdatenbank eine Zeile. Ein weiterer Test speichert zuerst, verwirft die HTTP-Antwort und bestätigt denselben Auftrag bei einer späteren Statusfrage. Geprüft wird auch die wiederholte Zustellung mit einer UUIDv4. SQLite bildet die PostgreSQL-Funktionen für die Datenbankrolle und die Musterprüfung nach.
+
+Die Migrationstests verwenden eine PostgreSQL-Datenbank im Arbeitsspeicher. Der folgende Aufruf im DS-Scripts-Checkout entspricht dem GitHub-Prüfschritt **PostgreSQL-Rückrufmigration prüfen**. npm installiert die festgelegte PGlite-Version anhand der Prüfsumme aus `tests/package-lock.json`. Der anschließende Test läuft offline.
+
+```sh
+cd tests
+npm ci --ignore-scripts --no-audit --no-fund
+npm run test:callback
+```
 
 In PostgreSQL 19.0 (PGlite 0.6.4) liefen die Neuinstallation und die Aktualisierung des bisherigen Schemas mit beiden SQL-Abfragen. Für zwei Mandanten trug jeweils der Backend-Login die Zuordnung ein. Der Workflow-Login konnte einen Auftrag mit UUIDv4 beziehungsweise UUIDv5 erfassen und mehrfach bestätigen. Die Zeilenregeln galten auf beiden Tabellen auch für den gewöhnlichen Eigentümer. Beim Upgrade blieben Kennung und Zeitstempel des bestehenden Auftrags erhalten. Den Import in die eigene n8n-Instanz, die TLS-Verbindung und die Audioeingabe prüft der Betreiber im Testkonto.
 

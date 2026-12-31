@@ -1,4 +1,4 @@
-# Codex Voice Agent Builder · 1.3.1
+# Codex Voice Agent Builder · 1.3.2
 
 Öffne dieses Profil, wenn du einen Sprachagenten planen, eine Vorlage umbauen oder Gesprächsqualität vergleichen möchtest. Codex übernimmt die Rolle des Builders. Der Ordner enthält seine Instruktionen, neun Skills, ausführbare Werkzeuge, die modularen Vorlagen und eine lokale React-Ansicht.
 
@@ -52,7 +52,7 @@ Mit `wissen-nachschlagen` verwenden das generierte Textprofil und die Sprachvorl
 
 Für die Browseransicht kannst du auch `bash shell/voice-builder.sh ansicht` ausführen und die angezeigte lokale Adresse öffnen. Unter **Prüfwerkzeuge** findest du die ausführbaren Prüfbeispiele. Weitere Ansichten zeigen **Module**, **Anbindungen** und **Prüfberichte**. Der Vergleich liest die ausgewählten Berichte im Browser. Strg+C beendet die Ansicht.
 
-Öffne unter **Prüfberichte** beide JSON-Dateien. Jede Tabellenzeile zeigt den Pfad zu ihrem Wert. `$["a.b"].c` bezeichnet das Feld `c` unter dem Schlüssel `a.b`, während `$.a.b.c` durch drei verschachtelte Felder führt. Bei Listen steht der Index in eckigen Klammern, etwa `$.faelle[0]`. Mit **Gleiche Werte anzeigen** siehst du auch die übereinstimmenden Berichtsfelder.
+Öffne unter **Prüfberichte** zwei JSON-Dateien mit jeweils höchstens 1 MiB. Wählst du während des Ladens eine andere Datei, erscheint in diesem Feld der zuletzt gewählte Bericht. Lesefehler stehen beim betroffenen Dateifeld. Jede Tabellenzeile zeigt den Pfad zu ihrem Wert. `$["a.b"].c` bezeichnet das Feld `c` unter dem Schlüssel `a.b`, während `$.a.b.c` durch drei verschachtelte Felder führt. Bei Listen steht der Index in eckigen Klammern, etwa `$.faelle[0]`. Mit **Gleiche Werte anzeigen** siehst du auch die übereinstimmenden Berichtsfelder.
 
 ## Die drei neuen Prüfungen ausprobieren
 
@@ -89,7 +89,7 @@ bash shell/voice-builder.sh training vorbereiten fixtures/gespraechstraining/spr
 
 ## Mit deinem Arbeitsprofil Codex Cloud_GH verwenden
 
-Entpacke die ZIP neben der `AGENTS.md` deines Cloud-Workspace. Im Builder-Ordner liegen seine eigene `AGENTS.md`, die Anleitung für Claude, die Entscheidung zur ECC-Auswahl und der Issue-Tracker. Dein GitHub-Arbeitsprofil kann auf `Codex-Voice-Agent-Builder-1.3.1/AGENTS.md` verweisen. So lässt sich dieselbe Profilversion auf einem weiteren Computer starten. Auf diesem Cloud-PC ist der Einstieg `/workspace/Codex-Voice-Agent-Builder-1.3.1`. Für eine frühere Version verwendest du deren eigenen Ordner.
+Entpacke die ZIP neben der `AGENTS.md` deines Cloud-Workspace. Im Builder-Ordner liegen seine eigene `AGENTS.md`, die Anleitung für Claude, die Entscheidung zur ECC-Auswahl und der Issue-Tracker. Dein GitHub-Arbeitsprofil kann auf `Codex-Voice-Agent-Builder-1.3.2/AGENTS.md` verweisen. So lässt sich dieselbe Profilversion auf einem weiteren Computer starten. Auf diesem Cloud-PC ist der Einstieg `/workspace/Codex-Voice-Agent-Builder-1.3.2`. Für eine frühere Version verwendest du deren eigenen Ordner.
 
 ## Optional als Plugin in weiteren Codex-Projekten
 
@@ -105,6 +105,6 @@ Starte anschließend eine neue Codex-Sitzung. Im Eintrag **Codex Voice Agent Bui
 
 ## Archiv neu erzeugen
 
-Für die Pflege im DS-Scripts-Checkout erzeugt `python3 scripts/package_voice_builder.py` das Archiv aus dem Git-Inventar und den dazugehörigen Dateien des Arbeitsbaums. `--check` vergleicht den Neubau byteweise mit der ausgelieferten ZIP. Neue Inhalte bekommen eine neue Version. Die Prüfsumme jeder veröffentlichten ZIP steht in `downloads/SHA256SUMS`. Zur Pflege der optionalen Browseransicht im Ordner `plugins/ds-agent-builder/oberflaeche` mit `npm ci --ignore-scripts` und `npm run build` das lokale Bundle bauen. Das fertige Paket enthält die Browseranwendung für den Offlinebetrieb.
+Für die Pflege im DS-Scripts-Checkout erzeugt `python3 scripts/package_voice_builder.py` das Archiv aus dem Git-Inventar und den dazugehörigen Dateien des Arbeitsbaums. `--check` vergleicht den Neubau byteweise mit der ausgelieferten ZIP. Neue Inhalte bekommen eine neue Version. Die Prüfsumme jeder veröffentlichten ZIP steht in `downloads/SHA256SUMS`. Zur Pflege der optionalen Browseransicht im Ordner `plugins/ds-agent-builder/oberflaeche` mit `npm ci --ignore-scripts` und `npm run build` das lokale Bundle bauen. Das fertige Paket enthält die Browseranwendung für den Offlinebetrieb. Auf Dateisystemen ohne Hardlinks schreibt der Paketbauer die ZIP zunächst vollständig in ein temporäres Verzeichnis auf demselben Laufwerk. Parallele Aufrufe erhalten denselben fertigen Versionsstand.
 
 Der Git-Katalog kopiert beim Installieren nur den Plugin-Ordner in den Codex-Cache. Dafür erzeugt derselbe Paketbefehl mit `--plugin-resources` ein eigenes Vorlagenarchiv. Die Shell öffnet über `tools/template_source.py` die passenden Dateien aus Checkout, Profil oder Plugin-Cache. Mit `--plugin-resources --check` prüft die Projektprüfung die Identität dieser Vorlagen.

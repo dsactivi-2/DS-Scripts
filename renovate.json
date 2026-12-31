@@ -5,5 +5,13 @@
     "helpers:pinGitHubActionDigests"
   ],
   "minimumReleaseAge": "7 days",
-  "automerge": false
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "Sprachvorlage und Hormon-Wheel verwenden die in der CI geprüfte Python-3.13-Reihe.",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["python"],
+      "allowedVersions": "/^3\\.13(?:[.-]|$)/"
+    }
+  ]
 }

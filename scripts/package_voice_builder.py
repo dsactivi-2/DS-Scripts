@@ -1,6 +1,7 @@
 """Erstellt die reproduzierbare, eigenständig nutzbare ZIP des Codex Voice Agent Builders."""
 
 import argparse
+import errno
 import io
 import json
 import os
@@ -103,6 +104,39 @@ def package(resources_only=False):
     return name + ".zip", stream.getvalue()
 
 
+def publish_archive(target, data):
+    """Veröffentlicht erst die vollständige Datei und bewahrt vorhandene Versionen."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if os.path.lexists(target):
+        return
+    with tempfile.TemporaryDirectory(dir=target.parent, prefix=".voice-builder-") as directory:
+        staged = Path(directory) / target.name
+        staged.write_bytes(data)
+        staged.chmod(0o644)
+        try:
+            if os.name == "nt":
+                # Unter Windows schlägt rename bei einem vorhandenen Ziel fehl.
+                staged.rename(target)
+                return
+            os.link(staged, target)
+            return
+        except FileExistsError:
+            return
+        except OSError as exc:
+            if os.name == "nt" or exc.errno not in {errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS, errno.EXDEV, errno.EPERM}:
+                raise
+        # Auf Unix-Dateisystemen ohne Hardlinks veröffentlichen parallele Aufrufe
+        # unter derselben Verzeichnissperre. Der Kernel löst sie auch nach einem Abbruch.
+        import fcntl
+        descriptor = os.open(target.parent, os.O_RDONLY)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            if not os.path.lexists(target):
+                staged.rename(target)
+        finally:
+            os.close(descriptor)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path)
@@ -113,15 +147,7 @@ def main():
     directory = args.output_dir or (REPO / PLUGIN / "resources" if args.plugin_resources else REPO / "downloads")
     target = directory / name
     if not args.check:
-        directory.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=directory) as temporary:
-            temporary.write(data)
-            temporary.flush()
-            os.chmod(temporary.name, 0o644)
-            try:
-                os.link(temporary.name, target)
-            except FileExistsError:
-                pass
+        publish_archive(target, data)
     if not target.exists():
         raise ValueError(f"Archiv fehlt: {target}. Erzeuge es mit demselben Aufruf ohne --check.")
     if not target.is_file() or target.read_bytes() != data:

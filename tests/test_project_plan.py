@@ -72,3 +72,13 @@ class Planning(unittest.TestCase):
             result = self.invoke("init", stdin="\n".join([*answers, confirm, ""]))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(self.root.exists(), confirm == "j")
+
+    def test_menu_numbers_in_json(self):
+        run = self.invoke("init", dict(PROFILE, kind=2), True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        plan = self.root / "planung"
+        self.assertEqual(json.loads((plan / "v0001/profil.json").read_text())["kind"], "Workflow")
+        run = self.invoke("update", {"kind": "3"}, True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads((plan / "v0002/profil.json").read_text())["kind"], "Dienst")
+        self.assertNotEqual(self.invoke("update", {"kind": "9"}, True).returncode, 0)

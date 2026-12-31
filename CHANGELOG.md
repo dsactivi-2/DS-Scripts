@@ -1,5 +1,21 @@
 # Changelog
 
+## Codex Voice Agent Builder 1.3.2
+
+Die modulare Sprachvorlage übernimmt die geprüften Änderungen des LiveKit-Wizards zur Erstellung und Prüfung von Agentenprojekten. Die Auslieferung enthält die überarbeitete Vorlage auch für die Installation über den Plugin-Katalog.
+
+## Wizards 1.3.2, Engineering 1.1.4 und DevOps 1.0.4
+
+Die Cluster-Vorschau validiert die Knotenrolle für K3s und kubeadm. Sie beendet sich mit einer Diagnose, wenn die Konfiguration fehlt. Für eine reine Befehlsvorschau ist `--plan` vorgesehen. Bei der Einrichtung prüft der Assistent die Herkunft des Binärpfads und die Zugriffsrechte aller geladenen K3s-Dateien. Der Host-Assistent kontrolliert fail2ban am Ziel und nimmt eine verworfene Regel vor dem Dienststart zurück.
+
+Der Repo-Wizard übernimmt identische Kit-Dateien aus dem Quellrepository. Die Workflowprüfung erhält die ursprünglichen Dateinamenbytes. Die Plugin-Prüfung liest YAML mit zitierten Namen und optionaler UTF-8-Bytereihenfolgemarke. Der LiveKit-Worker führt den Anruf bei einem Ladefehler des optionalen Gesprächsprofils mit den Grundanweisungen fort.
+
+## Wizards 1.3.1, Engineering 1.1.3 und DevOps 1.0.3
+
+Die Sprachvorlage baut mit Python 3.13. Der Agenten-Wizard erkennt eine fehlende Wheel-Kopieranweisung. Bei beschädigten optionalen Rollen- oder Profildaten protokolliert der Worker einen Hinweis und verwendet die Grundanweisungen des Agenten. Der Repo-Wizard installiert alle fünf Vorlagendateien bytegenau aus dem festgelegten Git-Commit und prüft den Kit-Stand vor der Wiederaufnahme.
+
+Die Workflowprüfung erfasst aus Unterordnern dasselbe Repository und ignoriert Leerzeilen im Vorlagenindex. Die Projektplanung akzeptiert Menünummern in JSON. Engineering und Inventarabgleich lesen deutsche Texte in UTF-8. Die K3s-Prüfung wertet YAML und Ergänzungsdateien aus und vergleicht den installierten Release-Tag. Restic übernimmt relative SQLite-Quellen vom Startverzeichnis. Der Host-Assistent validiert fail2ban-Regeln vor der Installation.
+
 ## Voice Agent Builder 1.3.1 · DS-Scripts PR #9
 
 Der Rückrufadapter unterstützt gültige v4- und v5-Kennungen und erzwingt die Mandantenregeln der Datenbank. Eine Migration aktualisiert vorhandene Installationen. Modulprüfung, Transkripttraining, Skill-Metadaten, Berichtsansicht, Wissensvergleich und Profilpaketierung sind korrigiert. Connector-Profile lesen ihren Quelltext als UTF-8 und respektieren bereits vorhandene Python-Umgebungen. Engineering 1.1.2 prüft UTF-8-Dateien unabhängig von der Systemkodierung. DevOps 1.0.2 verbessert K3s-Versionsprüfung, SQLite-Sicherung und Wiederherstellung der letzten gültigen Fail2ban-Konfiguration. Die Inventarpflege berücksichtigt auch externe Katalogeinträge und meldet fehlerhafte Manifeste vor dem Schreiben.

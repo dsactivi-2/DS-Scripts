@@ -4,7 +4,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 
 ## Codex Voice Agent Builder
 
-[Profil herunterladen und im lokalen Codex starten](docs/voice-builder-profil.md) · [Versionierte ZIP](downloads/Codex-Voice-Agent-Builder-1.3.1.zip) · [Plugin mit Skills und Shell](plugins/ds-agent-builder) · [Korrekturen aus PR #9](docs/pruefbericht-voice-builder-1.3.1.md)
+[Profil herunterladen und im lokalen Codex starten](docs/voice-builder-profil.md) · [Versionierte ZIP](downloads/Codex-Voice-Agent-Builder-1.3.2.zip) · [Plugin mit Skills und Shell](plugins/ds-agent-builder) · [Gemeinsamer Prüfbericht](docs/pruefbericht-voice-builder-1.3.2.md)
 
 | Werkzeug | Aufgabe | Anleitung |
 |---|---|---|
@@ -54,7 +54,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 
 ## Downloads und Übergabe
 
-[ZIP-Pakete und Prüfsummen](https://github.com/dsactivi-2/DS-Scripts/tree/main/downloads) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)
+[ZIP-Pakete und Prüfsummen dieses Stands](downloads/README.md) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)
 
 ## Lokale Prüfwerkzeuge
 
@@ -67,6 +67,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 | Projektplanung mit Init und Update | [Planungsassistent](docs/projektplanung.md) |
 
 | DevOps-Agent und Betriebswerkzeuge | [Einrichtung und Bedienung](docs/devops-agent.md) |
+| Clusterkonfiguration und Knotenrolle | [Clusterprüfung](docs/cluster-config.md) |
 
 <!-- repo-inventar:start -->
 ## Inventar aus Git
@@ -127,6 +128,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 - `plugins/ds-devops/skills/devops-backup/SKILL.md`
 - `plugins/ds-devops/skills/devops-cluster/SKILL.md`
 - `plugins/ds-devops/skills/devops-host/SKILL.md`
+- `plugins/ds-devops/tools/cluster_config.py`
 - `plugins/ds-devops/tools/host.py`
 - `plugins/ds-engineering/.claude-plugin/plugin.json`
 - `plugins/ds-engineering/.codex-plugin/plugin.json`

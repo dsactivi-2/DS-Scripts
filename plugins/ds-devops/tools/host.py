@@ -1,5 +1,6 @@
 """Plant oder konfiguriert einen neuen Ubuntu-Server mit systemd."""
 import argparse
+import fcntl
 import ipaddress
 from pathlib import Path
 import os
@@ -11,15 +12,25 @@ import tempfile
 
 def install_config(path, content):
     target = Path(path)
-    if target.exists() and target.read_text() == content:
-        return
-    if target.exists() and not target.read_text().startswith("# ds-devops\n"):
-        raise ValueError(f"Fremde Datei gefunden: {target}")
+    if target.is_symlink():
+        raise ValueError(f"Symbolischer Verweis am Konfigurationsziel: {target}")
+    if target.exists():
+        original = target.read_text(encoding="utf-8")
+        if original == content:
+            return None
+        if not original.startswith("# ds-devops\n"):
+            raise ValueError(f"Fremde Datei gefunden: {target}")
     target.parent.mkdir(exist_ok=True, parents=True)
-    with tempfile.NamedTemporaryFile(mode="w", dir=target.parent, delete=False) as tmp:
-        tmp.write(content)
-    os.chmod(tmp.name, 0o644)
-    os.replace(tmp.name, target)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as tmp:
+        try:
+            tmp.write(content)
+            tmp.flush()
+            os.fchmod(tmp.fileno(), 0o644)
+            saved = os.fstat(tmp.fileno())
+            os.replace(tmp.name, target)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
+    return saved
 
 
 def port(value):
@@ -37,7 +48,30 @@ def install_fail2ban_jail(content):
         shutil.copytree(config, staged)
         install_config(staged / jail, content)
         subprocess.run(["fail2ban-client", "-c", str(staged), "-t"], check=True)
-    install_config(config / jail, content)
+    target = config / jail
+    # Gleichzeitige Assistenten koordinieren ihre Veröffentlichung und eventuelle Rücknahme.
+    lock = os.open(config, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+            previous = Path(tmp) / "previous"
+            if target.exists():
+                os.link(target, previous, follow_symlinks=False)
+            installed = install_config(target, content)
+            try:
+                subprocess.run(["fail2ban-client", "-c", str(config), "-t"], check=True)
+            except (OSError, subprocess.CalledProcessError):
+                current = target.lstat() if target.exists() else None
+                if (installed is not None and current is not None and os.path.samestat(current, installed)
+                        and current.st_mtime_ns == installed.st_mtime_ns):
+                    if previous.exists():
+                        os.replace(previous, target)
+                    else:
+                        target.unlink()
+                raise
+    finally:
+        os.close(lock)
 
 
 def main():

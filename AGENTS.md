@@ -104,6 +104,7 @@ Für das Entwicklungsprofil gelten die [Builder-Instruktionen](plugins/ds-agent-
 - `plugins/ds-devops/skills/devops-backup/SKILL.md`
 - `plugins/ds-devops/skills/devops-cluster/SKILL.md`
 - `plugins/ds-devops/skills/devops-host/SKILL.md`
+- `plugins/ds-devops/tools/cluster_config.py`
 - `plugins/ds-devops/tools/host.py`
 - `plugins/ds-engineering/.claude-plugin/plugin.json`
 - `plugins/ds-engineering/.codex-plugin/plugin.json`

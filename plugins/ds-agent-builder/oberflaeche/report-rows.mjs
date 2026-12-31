@@ -5,12 +5,22 @@ function fieldSegment(key, isArray) {
 }
 
 export function reportRows(value, path = '$') {
-  if (value !== null && typeof value === 'object') {
-    const entries = Object.entries(value);
-    if (entries.length) {
-      return entries.flatMap(([key, child]) =>
-        reportRows(child, path + fieldSegment(key, Array.isArray(value))));
+  const rows = [];
+  const pending = [[path, value]];
+  while (pending.length) {
+    const [currentPath, current] = pending.pop();
+    if (current !== null && typeof current === 'object') {
+      const entries = Object.entries(current);
+      if (entries.length) {
+        const indexed = Array.isArray(current);
+        for (let i = entries.length - 1; i >= 0; i--) {
+          const [key, child] = entries[i];
+          pending.push([currentPath + fieldSegment(key, indexed), child]);
+        }
+        continue;
+      }
     }
+    rows.push([currentPath, JSON.stringify(current)]);
   }
-  return [[path, JSON.stringify(value)]];
+  return rows;
 }

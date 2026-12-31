@@ -13,6 +13,7 @@ import tempfile
 from zipfile import BadZipFile
 
 from connectors import CATALOG, LIVEKIT_REQUIREMENT
+from modulpruefung import module_name
 from template_source import automation_directory
 
 ROLES = json.loads((Path(__file__).resolve().parents[1] / "knowledge/rollen.json").read_text(encoding="utf-8"))
@@ -83,7 +84,8 @@ def build(args):
 def inspect_dinko(repo):
     root = Path(subprocess.check_output(
         ["git", "-C", repo, "rev-parse", "--show-toplevel"], text=True).strip())
-    files = subprocess.check_output(["git", "-C", root, "ls-files", "-z"]).decode().split("\0")
+    files = os.fsdecode(subprocess.check_output(["git", "-C", root, "ls-files", "-z"])).split("\0")
+    local_modules = {module_name(Path(name)) for name in files if name.endswith(".py")}
     entries = sorted(name for name in files if name.startswith("dinko_") and name.endswith("_livekit.py"))
     if not entries:
         raise ValueError("Kein versionierter Dinko-LiveKit-Einstieg gefunden.")
@@ -95,9 +97,15 @@ def inspect_dinko(repo):
             raise ValueError(f"Kein regulärer Einstieg: {name}")
         with tokenize.open(source) as entry:
             tree = ast.parse(entry.read(), filename=name)
-        imports = [n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module]
+        imports = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imports.update(item.name for item in node.names)
+            elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+                imports.add(node.module)
+                imports.update(f"{node.module}.{item.name}" for item in node.names)
         report["working_tree_entries"][name] = {
-            "local_imports": sorted({mod for mod in imports if mod.startswith("dinko")}),
+            "local_imports": sorted(imports & local_modules),
             "functions": [n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))],
         }
     print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -186,7 +194,8 @@ def main():
         for name in names:
             a, b = args.old / name, args.new / name
             lines = [p.read_text(encoding="utf-8").splitlines() if p.exists() else [] for p in (a, b)]
-            print("\n".join(difflib.unified_diff(*lines, fromfile=str(a), tofile=str(b), lineterm="")), end="\n")
+            for line in difflib.unified_diff(*lines, fromfile=str(a), tofile=str(b), lineterm=""):
+                print(line)
 
 
 if __name__ == "__main__":

@@ -40,21 +40,31 @@ class EngineeringTools(unittest.TestCase):
             for directory in (".codex-plugin", ".claude-plugin"):
                 path = root / directory / "plugin.json"
                 path.parent.mkdir()
-                path.write_text('{"name":"probe","description":"Probe","version":"1"}', encoding="utf-8")
+                path.write_text('{"name":"probe","description":"Prüfung","version":"1"}', encoding="utf-8")
             skill = root / "skills/probe/SKILL.md"
             skill.parent.mkdir(parents=True)
-            for value, valid in [
-                (" |\n  Zwei Zeilen\n\n  mit Beispiel: Wert", True),
-                (" >- # gefaltet\n  Ansatz und\n  Beispiel", True),
-                (" Erste Zeile\n  zweite Zeile", True),
-                ("\n  Eine eingerückte Zeile", True),
-                (" |+", False),
+            env = dict(os.environ, LC_ALL="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+            for name, value, valid in [
+                ("probe", " |\n  Zwei Zeilen\n\n  mit Beispiel: Wert", True),
+                ('"probe" # Kommentar', " >- # gefaltet\n  Ansatz und\n  Beispiel", True),
+                ("'probe'", " Erste Zeile\n  zweite Zeile", True),
+                ("probe", "\n  Eine eingerückte Zeile", True),
+                ("probe", " |+", False),
+                ("probe\nname: probe", " Text", False),
+                ('"abweichend"', " Text", False),
+                ("probe", " # nur ein Kommentar", False),
             ]:
-                with self.subTest(description=value):
-                    skill.write_text("---\nname: probe\ndescription:" + value
-                                    + "\nmetadata:\n  owner: team\n---\nAnleitung\n", encoding="utf-8")
-                    result = self.cli("plugin", root)
-                    self.assertEqual(result.returncode == 0, valid, result.stderr)
+                for encoding in ("utf-8", "utf-8-sig"):
+                    with self.subTest(description=value, encoding=encoding):
+                        skill.write_text("---\nname: " + name + "\ndescription:" + value
+                                         + "\nmetadata:\n  owner: team\n---\nAnleitung\n", encoding=encoding)
+                        result = self.cli("plugin", root, env=env)
+                        self.assertEqual(result.returncode == 0, valid, result.stderr)
+            skill.write_text("---\nname: probe\ndescription: Prüfung\n---\nAnleitung\n", encoding="utf-8")
+            for path in root.glob(".*-plugin/plugin.json"):
+                path.write_text(path.read_text(encoding="utf-8"), encoding="utf-8-sig")
+            result = self.cli("plugin", root, env=env)
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_preview_and_invalid_target(self):
         with tempfile.TemporaryDirectory() as tmp:

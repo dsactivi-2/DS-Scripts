@@ -49,35 +49,33 @@ def verify(directory):
 
 
 def validate_skill(skill):
-    lines = skill.read_text(encoding="utf-8").splitlines()
+    try:
+        import yaml
+    except ImportError as exc:
+        raise ValueError("Die Plugin-Prüfung benötigt PyYAML (Ubuntu: python3-yaml).") from exc
+    lines = skill.read_text(encoding="utf-8-sig").splitlines()
     if not lines or lines[0] != "---" or "---" not in lines[1:]:
         raise ValueError(f"Frontmatter fehlt in {skill}")
     boundary = lines.index("---", 1)
+    try:
+        header = yaml.compose("\n".join(lines[1:boundary]), Loader=yaml.SafeLoader)
+    except yaml.YAMLError as exc:
+        raise ValueError(f"Ungültiges YAML in {skill}") from exc
     fields = {}
-    active = None
-    for line in lines[1:boundary]:
-        if not line.strip() or line.startswith("#"):
-            continue
-        if line.startswith(" "):
-            if active == "description":
-                fields[active].append(line.strip())
-            continue
-        key, colon, value = line.partition(":")
-        active = key if colon else None
-        if active in {"name", "description"}:
-            if active in fields:
-                raise ValueError(f"Doppeltes Skill-Feld '{active}' in {skill}")
-            fields[active] = [value.strip()]
-    description = fields.get("description", [])
-    if description and re.fullmatch(r"[|>](?:[1-9][+-]?|[+-][1-9]?)?(?:\s+#.*)?", description[0]):
-        description = description[1:]
-    if (fields.get("name") != [skill.parent.name] or not any(description)
+    if isinstance(header, yaml.MappingNode):
+        for key, value in header.value:
+            if isinstance(key, yaml.ScalarNode) and key.value in ("name", "description"):
+                if key.value in fields:
+                    raise ValueError(f"Doppeltes Skill-Feld '{key.value}' in {skill}")
+                fields[key.value] = value.value if (isinstance(value, yaml.ScalarNode)
+                                                    and value.tag == "tag:yaml.org,2002:str") else ""
+    if (fields.get("name") != skill.parent.name or not fields.get("description", "").strip()
             or not any(line.strip() for line in lines[boundary + 1:])):
         raise ValueError(f"Skill-Metadaten oder Anweisungen fehlen in {skill}")
 
 
 def plugin(directory):
-    codex, claude = [json.loads((directory / folder / "plugin.json").read_text(encoding="utf-8"))
+    codex, claude = [json.loads((directory / folder / "plugin.json").read_text(encoding="utf-8-sig"))
                     for folder in (".codex-plugin", ".claude-plugin")]
     for key in ("name", "description", "version"):
         if not codex.get(key) or codex[key] != claude.get(key):
