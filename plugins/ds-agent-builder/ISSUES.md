@@ -1,4 +1,4 @@
-# Arbeitsstand des Codex Voice Agent Builders · 1.3.0
+# Arbeitsstand des Codex Voice Agent Builders · 1.3.1
 
 | Punkt | Stand und Beleg | Nächster Schritt und Zuständigkeit |
 |---|---|---|
@@ -7,3 +7,7 @@
 | VOICE-07 · MCP | Der eingebaute Mischfall enthält feste und bewegliche Abhängigkeiten sowie einen manuell zu prüfenden Dienst. Der Selbsttest erwartet einen Prüfhinweis. | Der Betreiber prüft die eigene Konfiguration. Die Registrierung der Werkzeuge und ihre tatsächlichen Berechtigungen prüft er im Testkonto. |
 | VOICE-08 · Sprachkosten | Zwei synthetische Messreihen zeigen Kosten pro Versuch und erfolgreichem Gespräch. | Für die Anbieterwahl verwendet der Betreiber dieselben Gesprächsfälle, eigene Tarife und gemessenen Verbrauch. Hörprobe und Aufgabenerfolg ergänzen den Kostenvergleich. |
 | VOICE-09 · Fachliche Live-Abnahme | Offen für den jeweils beauftragten Use Case. Zum Profil gehören lokale Beispiele. | Erst mit freigegebenem Testkonto, Ziel und Kanal weist der Betreiber z. B. einen vollständigen n8n-Rückruf im Zielsystem und den hörbaren Gesprächsverlauf nach. |
+
+## Korrekturen aus DS-Scripts PR #9
+
+Neue Regressionstests prüfen Rückrufkennungen und Mandantentrennung, mehrzeilige Skillbeschreibungen, Berichte mit gleich aussehenden Pfaden, Transkripte mit zusätzlichem Leerraum sowie den fairen Zweischritt-Wissensvergleich. Der Modultest führt unlesbare Nachbardateien im Ergebnis auf. Die Quelldaten und Befehle für die fachliche Live-Abnahme gelten weiterhin.

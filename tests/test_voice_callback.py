@@ -316,6 +316,21 @@ class CallbackContract(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.queue.dispatch(dict(EXAMPLE, operation="request"), other_key)["status"], "rejected")
         self.assertEqual(len(self.queue.requests()), 1)
 
+    def test_receiver_accepts_one_uuid4_for_status_write_and_retry(self):
+        key = str(uuid4())
+        for operation, expected in (("status", "absent"), ("request", "recorded"),
+                                    ("request", "recorded"), ("status", "recorded")):
+            receipt = self.queue.dispatch(dict(EXAMPLE, operation=operation), key)
+            self.assertEqual(receipt, {"status": expected, "request_id": key})
+        self.assertEqual(self.queue.requests(), [("praxis-a", "call-3", "lead-17", key)])
+
+    def test_schema_and_upgrade_force_row_security_on_both_tables(self):
+        for name in ("n8n-rueckruf.sql", "n8n-rueckruf-upgrade.sql"):
+            ddl = (INTEGRATIONS / name).read_text(encoding="utf-8")
+            for table in ("call_leads", "requests"):
+                with self.subTest(script=name, table=table):
+                    self.assertIn(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY;", ddl)
+
     def test_n8n_workflow_is_inactive_and_explicitly_authenticated(self):
         self.assertFalse(WORKFLOW["active"])
         webhook = NODES["Eingang"]["parameters"]

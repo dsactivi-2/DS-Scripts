@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-
-function rows(value, prefix = '') {
-  if (value !== null && typeof value === 'object') {
-    return Object.entries(value).flatMap(([key, child]) => rows(child, prefix ? prefix + '.' + key : key));
-  }
-  return [[prefix, String(value)]];
-}
+import { reportRows } from './report-rows.mjs';
 
 function CompareReports() {
   const [reports, setReports] = useState([null, null]);
@@ -18,7 +12,7 @@ function CompareReports() {
       if (file.size > 1024 * 1024) throw new Error('Die Datei darf höchstens 1 MiB groß sein.');
       const value = JSON.parse(await file.text());
       if (!value || typeof value !== 'object') throw new Error('Ein Bericht muss ein JSON-Objekt oder eine Liste sein.');
-      const data = Object.fromEntries(rows(value));
+      const data = Object.fromEntries(reportRows(value));
       setReports(previous => previous.map((old, i) => i === index ? { name: file.name, data } : old));
       setMessage('');
     } catch (error) {

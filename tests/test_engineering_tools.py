@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -11,9 +12,9 @@ TOOL = PLUGIN / "tools/engineering.py"
 
 
 class EngineeringTools(unittest.TestCase):
-    def cli(self, *args, cwd=None):
+    def cli(self, *args, cwd=None, env=None):
         return subprocess.run([sys.executable, str(TOOL), *map(str, args)],
-                              capture_output=True, text=True, cwd=cwd)
+                              capture_output=True, text=True, cwd=cwd, env=env)
 
     def test_audit_checks_files_without_executing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -28,9 +29,32 @@ class EngineeringTools(unittest.TestCase):
             self.assertIn("job.py", result.stderr)
 
     def test_plugin_layout(self):
-        result = self.cli("plugin", PLUGIN)
+        env = dict(os.environ, LC_ALL="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+        result = self.cli("plugin", PLUGIN, env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["skills"], 5)
+
+    def test_plugin_validates_multiline_skill_descriptions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for directory in (".codex-plugin", ".claude-plugin"):
+                path = root / directory / "plugin.json"
+                path.parent.mkdir()
+                path.write_text('{"name":"probe","description":"Probe","version":"1"}', encoding="utf-8")
+            skill = root / "skills/probe/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            for value, valid in [
+                (" |\n  Zwei Zeilen\n\n  mit Beispiel: Wert", True),
+                (" >- # gefaltet\n  Ansatz und\n  Beispiel", True),
+                (" Erste Zeile\n  zweite Zeile", True),
+                ("\n  Eine eingerückte Zeile", True),
+                (" |+", False),
+            ]:
+                with self.subTest(description=value):
+                    skill.write_text("---\nname: probe\ndescription:" + value
+                                    + "\nmetadata:\n  owner: team\n---\nAnleitung\n", encoding="utf-8")
+                    result = self.cli("plugin", root)
+                    self.assertEqual(result.returncode == 0, valid, result.stderr)
 
     def test_preview_and_invalid_target(self):
         with tempfile.TemporaryDirectory() as tmp:

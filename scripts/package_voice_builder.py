@@ -4,6 +4,7 @@ import argparse
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,25 @@ def portable_file(path):
     return None
 
 
+def strip_inventory(content, source):
+    if START not in content and END not in content:
+        return content
+    keep = []
+    inside = False
+    for part in re.split(f"({re.escape(START)}|{re.escape(END)})", content):
+        if part == START and not inside:
+            inside = True
+        elif part == END and inside:
+            inside = False
+        elif part in (START, END):
+            raise ValueError(f"Ungültige Inventarmarkierungen: {source}")
+        elif not inside:
+            keep.append(part)
+    if inside:
+        raise ValueError(f"Inventar unvollständig: {source}")
+    return "".join(keep).rstrip() + "\n"
+
+
 def package(resources_only=False):
     manifest = json.loads((REPO / PLUGIN / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
     folder = "Codex-Voice-Agent-Builder-" + manifest["version"]
@@ -60,11 +80,7 @@ def package(resources_only=False):
             raise ValueError(f"Kein regulärer Paketinhalt: {source}")
         data = path.read_bytes()
         if dest.name in {"AGENTS.md", "CLAUDE.md", "SKILL.md"}:
-            before, marker, rest = data.decode().partition(START)
-            if marker:
-                if END not in rest:
-                    raise ValueError(f"Inventar unvollständig: {source}")
-                data = (before.rstrip() + "\n" + rest.partition(END)[2].strip()).encode()
+            data = strip_inventory(data.decode("utf-8"), source).encode("utf-8")
         payload[dest.as_posix()] = data
     required = {"automation/voice_template/modules.json", "automation/profile_import.py", "automation/agent_wizard.py"}
     if not resources_only:
@@ -106,8 +122,10 @@ def main():
                 os.link(temporary.name, target)
             except FileExistsError:
                 pass
+    if not target.exists():
+        raise ValueError(f"Archiv fehlt: {target}. Erzeuge es mit demselben Aufruf ohne --check.")
     if not target.is_file() or target.read_bytes() != data:
-        raise ValueError(f"Archiv fehlt oder enthält einen anderen Stand: {target}. Veröffentlichte Versionen erhalten, neue Version vergeben.")
+        raise ValueError(f"Archiv enthält einen anderen Stand: {target}. Veröffentlichte Version erhalten, neue Version vergeben.")
     print(target)
 
 

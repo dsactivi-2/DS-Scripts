@@ -3,6 +3,7 @@ import argparse
 import ipaddress
 from pathlib import Path
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,17 @@ def port(value):
     if not 1 <= n <= 65535:
         raise argparse.ArgumentTypeError("Port muss zwischen 1 und 65535 liegen.")
     return str(n)
+
+
+def install_fail2ban_jail(content):
+    config = Path("/etc/fail2ban")
+    jail = Path("jail.d/90-ds-devops.local")
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = Path(tmp) / "fail2ban"
+        shutil.copytree(config, staged)
+        install_config(staged / jail, content)
+        subprocess.run(["fail2ban-client", "-c", str(staged), "-t"], check=True)
+    install_config(config / jail, content)
 
 
 def main():
@@ -78,9 +90,8 @@ def main():
     install_config("/etc/apt/apt.conf.d/90ds-devops", '# ds-devops\nAPT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\nUnattended-Upgrade::Automatic-Reboot "false";\n')
     run("systemctl", "enable", "--now", "apt-daily.timer", "apt-daily-upgrade.timer")
     if a.fail2ban:
-        install_config("/etc/fail2ban/jail.d/90-ds-devops.local",
-                       f"# ds-devops\n[sshd]\nenabled = true\nbackend = systemd\nport = {a.ssh_port}\nignoreip = 127.0.0.1/8 ::1 {a.admin_net}\n")
-        run("fail2ban-client", "-t")
+        install_fail2ban_jail(
+            f"# ds-devops\n[sshd]\nenabled = true\nbackend = systemd\nport = {a.ssh_port}\nignoreip = 127.0.0.1/8 ::1 {a.admin_net}\n")
         run("systemctl", "enable", "--now", "fail2ban")
         run("systemctl", "restart", "fail2ban")
         run("fail2ban-client", "status", "sshd")

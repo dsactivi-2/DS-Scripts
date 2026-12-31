@@ -1,5 +1,9 @@
 # Changelog
 
+## Voice Agent Builder 1.3.1 · DS-Scripts PR #9
+
+Der Rückrufadapter unterstützt gültige v4- und v5-Kennungen und erzwingt die Mandantenregeln der Datenbank. Eine Migration aktualisiert vorhandene Installationen. Modulprüfung, Transkripttraining, Skill-Metadaten, Berichtsansicht, Wissensvergleich und Profilpaketierung sind korrigiert. Connector-Profile lesen ihren Quelltext als UTF-8 und respektieren bereits vorhandene Python-Umgebungen. Engineering 1.1.2 prüft UTF-8-Dateien unabhängig von der Systemkodierung. DevOps 1.0.2 verbessert K3s-Versionsprüfung, SQLite-Sicherung und Wiederherstellung der letzten gültigen Fail2ban-Konfiguration. Die Inventarpflege berücksichtigt auch externe Katalogeinträge und meldet fehlerhafte Manifeste vor dem Schreiben.
+
 ## Codex Voice Agent Builder 1.3.0
 
 Drei neue Skills prüfen die Folgen von Moduländerungen, die Versionsbindungen von MCP-Konfigurationen und die Kosten pro Gespräch. Der Planer wählt die passenden Fähigkeiten über Umbau, Integration oder Vergleichsauftrag. Der Selbsttest prüft die neun Skills und ihre lokalen Einstiege. Profil, Claude-Anleitung, ADR und Issue-Tracker sind gemeinsam in der ZIP enthalten. Das ECC-Vergleichswerkzeug dokumentiert den konkreten Fork-Commit neben dem Release 2.2.3.

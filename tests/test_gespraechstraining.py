@@ -88,6 +88,18 @@ class ConversationTrainingTest(unittest.TestCase):
         data = self.checked(*mark_args, "--muster", "eigenes", "--uebungsauftrag", "Prüft die Öffnungszeit.", "--modul", "Firmenwissen", "--vorschlag", "Aktuellen Zeitplan abfragen.")
         self.assertEqual(data["gespraeche"]["neu-a"]["markierungen"]["z1-z2"]["muster"], "eigenes")
 
+    def test_hint_phrases_accept_whitespace_and_preserve_source_text(self):
+        source = self.cwd / "abstaende.txt"
+        cases = [("Eine andere  Frage.", "nebenfrage"), ("Ich\u00a0meinte morgen.", "korrektur"),
+                 ("Schon\tbestellt?", "werkzeugstatus")]
+        source.write_text("".join(f"Anruf: {text}\nTeam: Gern.\n" for text, _ in cases), encoding="utf-8")
+        dialog = self.checked(*self.prepare_args(source))["gespraeche"]["neu-a"]
+        for i, (text, pattern) in enumerate(cases):
+            with self.subTest(text=text):
+                self.assertEqual(dialog["zuege"][2 * i]["text"], text)
+                pair = dialog["sichtung"][f"z{2 * i + 1}-z{2 * i + 2}"]
+                self.assertEqual(list(pair["musterfragen"]), [pattern])
+
     def test_plain_input_needs_both_explicit_confirmations(self):
         args = list(self.prepare_args(FIXTURES / "sprecherzeilen.txt"))
         for flag in ("--freigegeben", "--datenminimiert"):

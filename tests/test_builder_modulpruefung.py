@@ -155,7 +155,7 @@ class ModuleRegression(unittest.TestCase):
         self.assertEqual(proof.returncode, 0, proof.stderr)
         self.assertIn("Ran 1 test", proof.stderr)
 
-    def test_invalid_paths_and_unknown_syntax_fail_without_partial_report(self):
+    def test_invalid_targets_fail_and_unrelated_syntax_is_reported(self):
         self.write("gut.py", "x = 1\n")
         (self.root / "link.py").symlink_to(self.root / "gut.py")
         for name in ["../gut.py", str(self.root / "gut.py"), ".", "gut.json", "fehlt.py", "link.py"]:
@@ -166,7 +166,13 @@ class ModuleRegression(unittest.TestCase):
                 self.assertIn("Modulprüfung abgebrochen", failure.stderr)
         self.assertNotEqual(self.run_scan("--quelle", "gut.py", "gut.py").returncode, 0)
         self.write("defekt.py", "def (\n")
-        failure = self.run_scan("--quelle", ".", "gut.py")
+        self.write("nutzt.py", "import gut\n")
+        partial = self.report("--quelle", ".", "gut.py")
+        self.assertEqual(partial["direkt"], ["nutzt.py"])
+        self.assertFalse(partial["alle_dateien_gelesen"])
+        self.assertEqual([row["datei"] for row in partial["lesefehler"]], ["defekt.py"])
+        self.assertIn("Zeile 1", partial["lesefehler"][0]["grund"])
+        failure = self.run_scan("--quelle", ".", "defekt.py")
         self.assertNotEqual(failure.returncode, 0)
         self.assertEqual(failure.stdout, "")
         self.assertIn("defekt.py, Zeile 1", failure.stderr)

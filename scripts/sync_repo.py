@@ -8,10 +8,11 @@ import sys
 
 START = "<!-- repo-inventar:start -->"
 END = "<!-- repo-inventar:ende -->"
+MANIFEST_FIELDS = ("name", "description", "version")
 
 
 def section(path, entries):
-    old = path.read_text()
+    old = path.read_text(encoding="utf-8")
     if START in old or END in old:
         if old.count(START) != 1 or old.count(END) != 1 or old.index(START) > old.index(END):
             raise ValueError(f"Ungültige Inventarmarkierungen in {path}")
@@ -43,7 +44,12 @@ def main():
         plugin = p.parents[1]
         if plugin / ".codex-plugin/inventory.enabled" not in files:
             continue
-        meta = json.loads(p.read_text())
+        meta = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(meta, dict):
+            raise ValueError(f"{p} muss ein JSON-Objekt enthalten.")
+        for key in MANIFEST_FIELDS:
+            if not isinstance(meta.get(key), str) or not meta[key].strip():
+                raise ValueError(f"{p}: Pflichtfeld '{key}' braucht einen nichtleeren Text.")
         if meta["name"] != plugin.name:
             raise ValueError(f"Name und Plugin-Verzeichnis weichen ab: {p}")
         skills = [s for s in files if s.is_relative_to(plugin / "skills") and s.name == "SKILL.md"]
@@ -61,8 +67,8 @@ def main():
         mirror = plugin / ".claude-plugin/plugin.json"
         if mirror.resolve() != Path.cwd() / mirror:
             raise ValueError(f"Unsicheres Plugin-Ziel: {mirror}")
-        payload = json.loads(mirror.read_text()) if mirror.exists() else {}
-        payload.update({key: meta[key] for key in ("name", "description", "version")})
+        payload = json.loads(mirror.read_text(encoding="utf-8")) if mirror.exists() else {}
+        payload.update({key: meta[key] for key in MANIFEST_FIELDS})
         outputs[mirror] = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     for p in targets:
         outputs[p] = section(p, skill_indices.get(p, entries))
@@ -72,14 +78,14 @@ def main():
             continue
         if p.resolve() != Path.cwd() / p:
             raise ValueError(f"Unsicherer Katalogpfad: {p}")
-        catalog = json.loads(p.read_text())
+        catalog = json.loads(p.read_text(encoding="utf-8"))
         existing = {item["name"]: item for item in catalog["plugins"]}
         plugins = []
         for manifest in manifests:
             plugin = manifest.parents[1]
             if plugin / ".codex-plugin/inventory.enabled" not in files:
                 if plugin.name in existing:
-                    plugins.append(existing[plugin.name])
+                    plugins.append(existing.pop(plugin.name))
                 continue
             item = existing.get(plugin.name, {}).copy()
             item.update(name=plugin.name, source={"source": "local", "path": f"./{plugin}"} if codex else f"./{plugin}")
@@ -96,14 +102,17 @@ def main():
                 plugins.append(item)
         catalog["plugins"] = plugins
         outputs[p] = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
-    dirty = [p for p, value in outputs.items() if not p.exists() or p.read_text() != value]
+    dirty = [p for p, value in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != value]
     for p in dirty:
         print(p)
         if not args.check:
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(outputs[p])
+            p.write_text(outputs[p], encoding="utf-8")
     return int(args.check and bool(dirty))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except ValueError as exc:
+        sys.exit(f"Inventarabgleich abgebrochen: {exc}")

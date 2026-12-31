@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,6 +11,68 @@ from zipfile import ZipFile
 
 REPO = Path(__file__).resolve().parents[1]
 PACKAGE = REPO / "scripts/package_voice_builder.py"
+PLUGIN = REPO / "plugins/ds-agent-builder"
+
+
+class BuilderMetadataTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.profile = Path(temporary.name) / "profil"
+        shutil.copytree(PLUGIN, self.profile, ignore=shutil.ignore_patterns("node_modules", "resources", "__pycache__"))
+        (self.profile / "automation").symlink_to(REPO / "automation", target_is_directory=True)
+
+    def call(self, *args):
+        return subprocess.run([sys.executable, "-B", self.profile / "tools/voice_builder.py", *args],
+                              cwd=self.profile, capture_output=True, text=True, timeout=15)
+
+    def set_description(self, name, description):
+        path = self.profile / "skills" / name / "SKILL.md"
+        body = path.read_text(encoding="utf-8").partition("\n---\n")[2]
+        path.write_text(f"---\nname: {name}\ndescription: {description}\n---\n{body}", encoding="utf-8")
+
+    def test_catalog_and_plan_keep_reader_with_overlapping_guide_entry(self):
+        guide_path = self.profile / "knowledge/voice-planung.json"
+        guide = json.loads(guide_path.read_text(encoding="utf-8"))
+        guide["anbindungen"]["airtable"] = "Eine spätere Erweiterung planen."
+        guide_path.write_text(json.dumps(guide), encoding="utf-8")
+        plan = json.loads(self.call("plan", "--role", "support", "--channel", "telefon",
+                                    "--integration", "airtable").stdout)["anbindungen"]
+        self.assertEqual(plan[0]["stand"], "Codex-Leseadapter vorhanden")
+        catalog = json.loads(self.call("katalog").stdout)["anbindungen"]
+        self.assertEqual(catalog["airtable"], "Codex-Leseadapter · Datensatz-IDs der ersten Seite lesen")
+        self.assertTrue(catalog["n8n"].startswith("Planungsoption · "))
+        self.assertTrue(catalog["n8n-callback"].startswith("Optionales Werkzeug der Sprachvorlage · "))
+
+    def test_selftest_accepts_folded_literal_and_plain_multiline_descriptions(self):
+        self.set_description("agent-builder", "|\n  Erste Zeile.\n\n  Beispiel: zweite Zeile.")
+        self.set_description("dinko-umbau", ">-\n  Einen Umbau\n  gemeinsam planen.")
+        self.set_description("sprachkosten", "Kosten\n  je Gespräch vergleichen.")
+        result = self.call("selftest")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_selftest_rejects_empty_description_and_unknown_top_level_fields(self):
+        for value, message in (("|", "Skill-Kopf unvollständig"),
+                               ("|\n  Ablauf: lokal prüfen.\nmodel: fremd", "Unerwartetes Feld")):
+            with self.subTest(value=value):
+                self.set_description("agent-builder", value)
+                result = self.call("selftest")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+
+
+class ReportComparisonTest(unittest.TestCase):
+    def test_distinct_report_paths_and_values(self):
+        script = """import { reportRows } from './report-rows.mjs';
+                    console.log(JSON.stringify(Object.fromEntries(reportRows(JSON.parse(process.argv[1])))));"""
+        report = {"a.b": {"c": 1}, "a": {"b": {"c": 2}}, "x": ["3", {}], "x[0]": 3,
+                  "": {"0": None}, "quoted\"key": [], "back\\slash": True}
+        result = subprocess.check_output(["node", "--input-type=module", "-e", script, json.dumps(report)],
+                                         cwd=PLUGIN / "oberflaeche", text=True)
+        self.assertEqual(json.loads(result), {
+            '$["a.b"].c': "1", "$.a.b.c": "2", "$.x[0]": '"3"', "$.x[1]": "{}",
+            '$["x[0]"]': "3", '$[""]["0"]': "null", r'$["quoted\"key"]': "[]", r'$["back\\slash"]': "true",
+        })
 
 
 class PortableVoiceBuilder(unittest.TestCase):

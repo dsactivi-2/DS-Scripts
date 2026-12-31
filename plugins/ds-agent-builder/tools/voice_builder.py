@@ -80,6 +80,32 @@ def plan(args, roles, guide):
     }
 
 
+def validate_skill_header(header, name):
+    lines = header.splitlines()
+    if not lines or lines[0] != "---":
+        raise ValueError(f"Skill-Kopf unvollständig: {name}")
+    fields = {}
+    active = None
+    for line in lines[1:]:
+        if not line.strip() or line.startswith("#"):
+            continue
+        if active == "description" and line.startswith(" "):
+            fields[active].append(line.strip())
+            continue
+        field = re.fullmatch(r"(name|description):(?:[ \t]+(.*))?", line)
+        if not field or field[1] in fields:
+            raise ValueError(f"Unerwartetes Feld im Kopf des Builder-Skills: {name}")
+        active = field[1]
+        fields[active] = [(field[2] or "").strip()]
+
+    description = fields.get("description", [])
+    if description and (description[0].startswith("#") or
+                        re.fullmatch(r"[|>](?:[1-9][+-]?|[+-][1-9]?)?(?:\s+#.*)?", description[0])):
+        description = description[1:]
+    if fields.get("name") != [name] or not any(description):
+        raise ValueError(f"Skill-Kopf unvollständig: {name}")
+
+
 def validate_skills(skill_dir):
     discovered = {path.parent.name for path in skill_dir.glob("*/SKILL.md")}
     if discovered != SKILLS:
@@ -87,10 +113,9 @@ def validate_skills(skill_dir):
     for name in sorted(SKILLS):
         content = (skill_dir / name / "SKILL.md").read_text(encoding="utf-8")
         header, end, body = content.partition("\n---\n")
-        if not end or not header.startswith(f"---\nname: {name}\n") or not re.search(r"^description: \S", header, re.M):
+        if not end:
             raise ValueError(f"Skill-Kopf unvollständig: {name}")
-        if any(line.split(":", 1)[0] not in {"name", "description"} for line in header.splitlines()[1:]):
-            raise ValueError(f"Unerwartetes Feld im Kopf des Builder-Skills: {name}")
+        validate_skill_header(header, name)
         for command in re.findall(r"^```(?:bash|sh|zsh)\s*\n(.*?)^```", body, re.M | re.S):
             if re.search(r"\$\{?(?:CLAUDE_\w+|ARGUMENTS)\b", command):
                 raise ValueError(f"Shell-Beispiel setzt eine hostspezifische Variable voraus: {name}")
@@ -181,7 +206,7 @@ def modules():
 def service_catalog(guide):
     access = {key: f"Codex-Leseadapter · {value[0]}" for key, value in CATALOG.items()}
     for key, value in guide["anbindungen"].items():
-        access[key] = f"{TEMPLATE_TOOLS.get(key, 'Planungsoption')} · {value}"
+        access.setdefault(key, f"{TEMPLATE_TOOLS.get(key, 'Planungsoption')} · {value}")
     return {"module": modules(), "anbindungen": access,
             "pruefwerkzeuge": {name: f"bash shell/voice-builder.sh {example}" for name, example in CHECKS.items()}}
 

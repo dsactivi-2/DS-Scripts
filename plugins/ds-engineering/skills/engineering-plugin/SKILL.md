@@ -101,6 +101,7 @@ description: Use when building or upgrading Codex and Claude plugins, agent inst
 - `tests/test_livekit_runtime.py`
 - `tests/test_portable_voice_builder.py`
 - `tests/test_project_plan.py`
+- `tests/test_review_regressions.py`
 - `tests/test_voice_callback.py`
 - `tests/test_wizards.py`
 - `tests/test_workflow_selection.py`

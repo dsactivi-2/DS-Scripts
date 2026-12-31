@@ -10,4 +10,6 @@ Root-README, AGENTS.md, CLAUDE.md, SECURITY.md und Markdown-Policies unter polic
 
 Auch die Plugin-Kataloge selbst benötigen inventory.enabled neben der marketplace.json. Neue Projekte aus dem Repo-Wizard erhalten ausschließlich das Inventarskript und den Workflow.
 
+Der Abgleich liest und schreibt Markdown, Manifeste und Kataloge in UTF-8. Für ein aktiviertes Plugin müssen `name`, `description` und `version` im Codex-Manifest nichtleere Texte sein. Bei einem fehlenden Wert meldet der Abgleich die Datei und das Feld, bevor er Ausgaben schreibt. Bereits eingetragene Plugins ohne Markierung behalten auch externe Katalogquellen. Wird so ein Plugin für den lokalen Abgleich aktiviert, meldet das Werkzeug den Namenskonflikt.
+
 Ein Entwicklungsplugin kann zusätzlich mit `.codex-plugin/inventory.compact` die Aufzählung in seinen Skills und den beiden Dateien AGENTS.md und CLAUDE.md auf die eigenen Skillnamen begrenzen. Codex Voice Agent Builder nutzt diesen Abgleich. Das vollständige Werkzeuginventar bleibt in den Markdown-Dateien am Repository-Einstieg verfügbar. Die exportierte Profil-ZIP enthält die fachlichen Anleitungen und einen eigenen Modulkatalog.
