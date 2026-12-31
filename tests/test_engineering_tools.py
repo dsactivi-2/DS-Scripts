@@ -34,6 +34,49 @@ class EngineeringTools(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["skills"], 5)
 
+    def test_plugin_validates_each_manifest_before_comparing_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = [root / folder / "plugin.json" for folder in (".codex-plugin", ".claude-plugin")]
+            valid = {"name": "test-plugin", "description": "Prüfung", "version": "1.0.0"}
+            for path in paths:
+                path.parent.mkdir()
+                path.write_text(json.dumps(valid), encoding="utf-8")
+            skill = root / "skills/probe/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text("---\nname: probe\ndescription: Test\n---\nAnleitung\n", encoding="utf-8")
+            for path in paths:
+                for value, message in [
+                    ([], "JSON-Objekt"), ("test-plugin", "JSON-Objekt"), (None, "JSON-Objekt"),
+                    ({}, "name"), (dict(valid, name=2), "name"), (dict(valid, name="Kein Plugin"), "name"),
+                    (dict(valid, description=["Text"]), "description"), (dict(valid, description="  "), "description"),
+                    (dict(valid, version=True), "version"),
+                ]:
+                    with self.subTest(file=path, value=value):
+                        path.write_text(json.dumps(value), encoding="utf-8")
+                        result = self.cli("plugin", root)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertEqual(result.stdout, "")
+                        self.assertTrue(result.stderr.startswith("Abbruch:"), result.stderr)
+                        self.assertIn(str(path), result.stderr)
+                        self.assertIn(message, result.stderr)
+                        self.assertNotIn("Traceback", result.stderr)
+                path.write_text(json.dumps(valid), encoding="utf-8")
+            paths[1].write_text(json.dumps(dict(valid, version="2.0.0")), encoding="utf-8")
+            self.assertIn("widersprechen sich bei version", self.cli("plugin", root).stderr)
+            for path in paths:
+                path.write_text(json.dumps(dict(valid, name=2)), encoding="utf-8")
+            result = self.cli("plugin", root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(str(paths[0]), result.stderr)
+            self.assertIn("'name'", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            paths[0].write_text(json.dumps(valid), encoding="utf-8")
+            paths[1].write_text(json.dumps(valid), encoding="utf-8")
+            result = self.cli("plugin", root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), {"name": "test-plugin", "version": "1.0.0", "skills": 1})
+
     def test_plugin_validates_multiline_skill_descriptions(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

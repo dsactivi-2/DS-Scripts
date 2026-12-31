@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 import sys
 import tempfile
+import unicodedata
 
 TYPES = {
     "Skript": "Ein lokales Skript eignet sich für einen klaren Arbeitsschritt mit Eingabe und Ergebnis.",
@@ -37,14 +38,17 @@ def validate(data):
     if not isinstance(data, dict) or set(data) != set(FIELDS):
         raise ValueError("Benötigte Profilfelder: " + ", ".join(FIELDS))
     choices = {str(i): kind for i, kind in enumerate(TYPES, 1)}
-    selection = str(data["kind"]).strip()
-    data = {**data, "kind": choices.get(selection, selection)}
+    if type(data["kind"]) is int:
+        data = {**data, "kind": str(data["kind"])}
     for k, v in data.items():
-        if not isinstance(v, str) or not v.strip() or not v.isprintable() or len(v) > 2000:
+        if (not isinstance(v, str) or len(v) > 2000 or not v.strip()
+                or any(not c.isprintable() and unicodedata.category(c) != "Zs" for c in v)):
             raise ValueError(f"{k}: Bitte einen einzeiligen Text mit maximal 2000 Zeichen angeben.")
+    data = {k: data[k].strip() for k in FIELDS}
+    data["kind"] = choices.get(data["kind"], data["kind"])
     if data["kind"] not in TYPES:
         raise ValueError("Projektart wählen: " + ", ".join(TYPES))
-    return {k: data[k].strip() for k in FIELDS}
+    return data
 
 
 def interview(old):
@@ -54,8 +58,8 @@ def interview(old):
             for number, (name, hint) in enumerate(TYPES.items(), 1):
                 print(f"{number}. {name} – {hint}")
         default = old.get(key, "")
-        answer = input(f"{question} [{default}] ").strip() or default
-        answers[key] = answer
+        answer = input(f"{question} [{default}] ")
+        answers[key] = default if all(unicodedata.category(c) == "Zs" for c in answer) else answer
     return validate(answers)
 
 

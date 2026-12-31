@@ -82,3 +82,26 @@ class Planning(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads((plan / "v0002/profil.json").read_text())["kind"], "Dienst")
         self.assertNotEqual(self.invoke("update", {"kind": "9"}, True).returncode, 0)
+
+    def test_unicode_spaces_survive_init_update_and_interview(self):
+        goal = "Kunden\u00a0Portal für 10\u202f000\u2009Kontakte"
+        run = self.invoke("init", dict(PROFILE, goal=goal), apply=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        plan = self.root / "planung"
+        self.assertEqual(json.loads((plan / "v0001/profil.json").read_text(encoding="utf-8"))["goal"], goal)
+        self.assertIn(goal, (plan / "v0001/README.md").read_text(encoding="utf-8"))
+        new_goal = "Service\u2007Team für Köln"
+        run = self.invoke("update", stdin="\n".join(["", new_goal, "", "", "", "", "", "", "j", ""]))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn(new_goal, (plan / "v0002/README.md").read_text(encoding="utf-8"))
+
+    def test_rejects_line_breaks_and_control_characters(self):
+        for char in ("\r", "\n", "\x85", "\u2028", "\u2029", "\t", "\x00", "\x1b", "\x7f", "\u200b", "\u202e"):
+            with self.subTest(char=repr(char)):
+                run = self.invoke("init", dict(PROFILE, goal="Ein" + char + "Ziel"), apply=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn("goal: Bitte einen einzeiligen Text", run.stderr)
+                self.assertFalse(self.root.exists())
+        run = self.invoke("init", dict(PROFILE, kind="Dienst\n"), apply=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse(self.root.exists())

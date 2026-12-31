@@ -1,5 +1,9 @@
 # Changelog
 
+## Engineering 1.1.5
+
+Die Projektplanung erhält geschützte und schmale Leerzeichen im Interview, in übernommenen Antworten und in den erzeugten Dateien. Die Plugin-Prüfung untersucht jedes Manifest vor dem Versionsvergleich. Ungültige JSON-Strukturen, falsche Pflichtfeldtypen und leere Werte ergeben eine Diagnose mit Dateipfad. [Prüfbelege auf dem Wizard-Branch](docs/pruefung-pr5.md)
+
 ## DevOps 1.0.5
 
 Die Clusterprüfung kontrolliert vor dem privilegierten kubeadm-Aufruf Eigentümer und Rechte der ausführbaren Datei und ihrer Verzeichnisse. Validierung, Trockenlauf und Einrichtung verwenden denselben aufgelösten Pfad. K3s akzeptiert für weitere Control Planes und Worker sowohl `token-file` als auch `token`. Die Diagnose enthält keine Tokenwerte. [Prüfbelege zu PR 5](docs/pruefung-pr5.md)

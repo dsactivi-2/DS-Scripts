@@ -1,6 +1,6 @@
 # Prüfbelege zu DS-Scripts PR 5
 
-Stand der Korrekturen für DevOps 1.0.5 auf `ci/livekit-plugin`. Die externe Nachprüfung des vorherigen Auslieferungscommits `5c4cae7` meldete zwei neue Punkte. Die folgende Tabelle dokumentiert reproduzierbare lokale Belege zu diesen und den aus den vorherigen Runden fortgeführten Diskussionen. Der externe Bewertungsstand bleibt am jeweiligen Commit einsehbar. [GitHub-Lauf für 5c4cae7](https://github.com/dsactivi-2/DS-Scripts/actions/runs/52904396410) · [Graphify-Review für 5c4cae7](https://app.graphify.com/invitations/review/77d08fad-e3ef-4596-a85e-5ab7ba36edf6)
+Stand der Korrekturen für DevOps 1.0.5 und Engineering 1.1.5 auf `ci/livekit-plugin`. Die externe Nachprüfung des vorherigen Auslieferungscommits `5c4cae7` meldete zwei neue Punkte. Die folgende Tabelle dokumentiert reproduzierbare lokale Belege zu diesen und den aus den vorherigen Runden fortgeführten Diskussionen. Der externe Bewertungsstand bleibt am jeweiligen Commit einsehbar. [GitHub-Lauf für 5c4cae7](https://github.com/dsactivi-2/DS-Scripts/actions/runs/52904396410) · [Graphify-Review für 5c4cae7](https://app.graphify.com/invitations/review/77d08fad-e3ef-4596-a85e-5ab7ba36edf6)
 
 Im Stammverzeichnis die Python-3.13-Umgebung aus der [Projektprüfung](projektpruefung.md) verwenden. Der Befehl prüft den Tabellenfall mit dem angegebenen Testnamen. Erwartet wird jeweils ein bestandener Test. Die innerhalb der Tests erwarteten Ablehnungen stehen in der mittleren Spalte.
 
@@ -36,3 +36,14 @@ python -m unittest discover -s tests -v -k test_root_kubeadm_checks_the_canonica
 Zusätzlich wurde kubeadm 1.34.1 mit v1beta4-Beispielkonfigurationen geprüft. Der reguläre Aufruf `bash plugins/ds-devops/shell/cluster.sh kubeadm worker DATEI` akzeptiert eine gültige JoinConfiguration. Eine Konfiguration mit relativem CA-Pfad wird vom nativen Programm zurückgewiesen. Im isolierten Wurzeldateisystem prüft derselbe Einstieg auch Binärdateien mit unerlaubten Schreibrechten oder fremdem Eigentümer. Der anschließende Trockenlauf und die Einrichtung wurden mit einem lokalen Programm simuliert, das nur die übergebenen Argumente aufzeichnet.
 
 Beim nativen fail2ban-Test mit Version 1.1.0 wurde die Basiskonfiguration nach dem erfolgreichen Test der Kopie geändert. Der Test am Ziel schlug fehl. Inhalt und Inode der vorherigen Datei waren danach wieder vorhanden. Für die Kit-Herkunft wurde jede Zieldatei mit `git show 94da86a4142644ce2307c4f56a0e4240912d9f18:QUELLPFAD` im Repository my_workflows verglichen. Alle fünf Dateien stimmten byteweise überein.
+
+
+## Gemeinsame Engineering-Befunde aus PR 9
+
+Die Prüfungen laufen mit demselben oben gezeigten unittest-Befehl. Die Korrektur stammt aus [Commit 128f7bd](https://github.com/dsactivi-2/DS-Scripts/commit/128f7bddce719a1c069df56407930aae02699455).
+
+| Testname für `-k` | Prüfeingabe und erwartetes Ergebnis |
+| --- | --- |
+| `test_unicode_spaces_survive_init_update_and_interview` | Geschützte und schmale Leerzeichen innerhalb kopierter Texte bleiben bei Anlage, Update und Interview erhalten. |
+| `test_rejects_line_breaks_and_control_characters` | Zeilenumbrüche, Tabulatoren und weitere Steuerzeichen beenden den Planungslauf mit einer Eingabediagnose. |
+| `test_plugin_validates_each_manifest_before_comparing_fields` | Ungültige JSON-Formen, falsche Feldtypen und leere Pflichtwerte in jedem der beiden Manifeste werden mit Datei- oder Felddiagnose abgewiesen. Zwei gültige Manifeste werden verglichen und akzeptiert. |

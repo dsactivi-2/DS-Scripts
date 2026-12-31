@@ -9,6 +9,8 @@ Biete die passenden Formen Skript, Workflow und Dienst mit einer konkreten Abwä
 
 Vereinbare den neuen Ordner im Arbeitsbereich. Für ein Terminal-Interview verwende das beigefügte Python-Werkzeug unter ../../tools/project_plan.py mit den Argumenten `init` und dem Zielpfad. Bei einem Gespräch im Chat übergib die bereits beantworteten Punkte als temporäres UTF-8-JSON mit name, goal, kind (Skript, Workflow oder Dienst), flow, tools, server, acceptance und reason. reason enthält die tatsächliche Abwägung. Nutze `--answers` mit dem Dateipfad für die Vorschau. Nach bestätigter Auswahl dasselbe Kommando mit `--apply` ausführen. Bei Korrekturen zuerst die Antworten ändern.
 
+Für die Textantworten gilt eine Zeile mit höchstens 2000 Zeichen. Typografische Leerzeichen, etwa in „10 000 Einträge“, bleiben im Plan erhalten. Zeilentrenner und Steuerzeichen führen zu einer Fehlermeldung mit dem betroffenen Feld.
+
 Lies danach README.md, die aktuelle ADR und ISSUES.md im Ziel. Verlinke die Übersicht und nenne den ersten konkreten Abnahmeschritt. Lokal erstellte Aufgaben bleiben im Projekt.
 
 <!-- repo-inventar:start -->
