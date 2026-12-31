@@ -17,4 +17,6 @@ Mit dem alten, vollständig erhaltenen Argument nahm esbuild vier Entwicklungsmo
 
 Lokal bestanden 132 Python-Tests und 16 PostgreSQL-Szenarien. Die Projektprüfung bestätigte alle 18 Archivprüfsummen. Die Installation aus der Profil-ZIP und aus dem Repository bestand jeweils den Selbsttest und lud den Vorlagen-Wizard. Codex erkannte neun Skills im entpackten Profil.
 
+Im ersten [Windows-Lauf](https://github.com/dsactivi-2/DS-Scripts/actions/runs/52910879567/job/163807762536) bestanden Build, Modulprüfung und Dateivergleich. Der nächste Graphify-Review zeigte eine Lücke im Vergleichsschritt, falls die erzeugte Datei im Commit fehlt. Der Workflow liest nun die Bytes direkt aus dem geprüften Git-Commit. Sechs lokale Gegenproben führten diesen Workflow-Schritt aus. Er akzeptierte eine bytegleiche Datei. Er wies eine nur lokal erzeugte Datei, geänderten Inhalt, eine bereits im Index vorgemerkte Änderung, geänderte Zeilenenden und ein fehlendes Bauergebnis zurück.
+
 Die ZIP hat SHA-256 `df34e25fcd87699d19f8ed63c4d7ae2fb565aa84147dfef4f87eecb88670f10e`. [Profil herunterladen](../downloads/Codex-Voice-Agent-Builder-1.3.5.zip) · [Auf dem Mac starten](voice-builder-profil.md)

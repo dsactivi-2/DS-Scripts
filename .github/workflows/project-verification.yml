@@ -60,7 +60,17 @@ jobs:
       - name: Produktionsmodule prüfen
         run: python -m unittest discover -s tests -p test_browser_build.py -v
       - name: Ausgelieferte Datei vergleichen
-        run: git diff --exit-code -- plugins/ds-agent-builder/oberflaeche/ansicht.js
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+
+          bundle = Path("plugins/ds-agent-builder/oberflaeche/ansicht.js")
+          committed = subprocess.run(["git", "cat-file", "blob", f"HEAD:{bundle.as_posix()}"], capture_output=True)
+          if committed.returncode:
+              raise SystemExit(f"Der geprüfte Commit enthält die Browser-Datei {bundle} nicht.")
+          if not bundle.is_file() or bundle.read_bytes() != committed.stdout:
+              raise SystemExit(f"Die gebaute Datei {bundle} fehlt oder weicht vom eingecheckten Inhalt ab.")
   container:
     name: Docker-Vorlage bauen
     runs-on: ubuntu-24.04
