@@ -1,4 +1,4 @@
-# DevOps-Agent 1.0.3
+# DevOps-Agent 1.0.4
 
 Im DS-Scripts-Checkout den lokalen Marktplatz mit `codex plugin marketplace add .` registrieren und `codex plugin add ds-devops@ds-wizards-catalog` ausführen. In Claude Code funktioniert `claude --plugin-dir ./plugins/ds-devops`. Im Chat etwa sagen „Plane die Absicherung meines Ubuntu-Servers. Er läuft über SSH und betreibt PostgreSQL.“ Der Agent fragt nach den tatsächlichen Netzen, Datenquellen, Rollen und Wiederherstellungszielen.
 
@@ -12,9 +12,9 @@ Im DS-Scripts-Checkout den lokalen Marktplatz mit `codex plugin marketplace add 
 
 Für K3s mit `--apply` muss die Umgebung des Root-Prozesses den gewählten vollständigen Release-Tag in `INSTALL_K3S_VERSION` enthalten. Vor der Diensteinrichtung vergleicht das Skript den Tag einschließlich des K3s-Builds mit der Ausgabe von `k3s --version`.
 
-Bei einer lesbaren K3s-Konfiguration kontrolliert bereits die Vorschau die Rolle. Auf Ubuntu benötigt der YAML-Leser das Paket `python3-yaml`. Die Prüfung berücksichtigt auch `config.yaml.d/*.yaml` in alphabetischer Reihenfolge. Ein Beitrittsknoten mit aktivem `cluster-init` wird vor dem Dienststart zurückgewiesen.
+Die Vorschau benötigt eine lesbare Konfiguration und auf Ubuntu das Paket `python3-yaml`. Sie prüft die Knotenrolle einschließlich aller K3s-Ergänzungen und ruft für kubeadm die native Konfigurationsprüfung auf. Mit `--plan` kannst du dir den Befehl bereits vor der Installation ansehen. Die [Clusterprüfung](cluster-config.md) beschreibt die Dateirechte und das Verhalten bei Fehlern.
 
-Mit `--fail2ban` prüft der Host-Assistent die neue SSH-Regel in einer Kopie der vollständigen fail2ban-Konfiguration. Nach erfolgreicher Prüfung installiert er die Regel und startet den Dienst.
+Mit `--fail2ban` prüft der Host-Assistent die neue SSH-Regel in einer Kopie der vollständigen fail2ban-Konfiguration. Nach dem Einsetzen prüft er die wirksame Konfiguration erneut. Scheitert dieser Test, stellt er die zuvor installierte Jail-Datei wieder her. Bei der erstmaligen Einrichtung entfernt er die verworfene Regel. Der Dienststart folgt auf den erfolgreichen zweiten Test.
 
 Für Änderungen am Host aktuelle Konfiguration sichern, funktionierenden Konsolenzugang prüfen und aus einer zweiten Sitzung testen. Eine unpassende Firewallregel lässt sich aus der Rettungskonsole zurücknehmen. Geänderte Drop-ins unter /etc aus der vorherigen Sicherung wiederherstellen und betroffene Dienste prüfen. Clusterbeitritt und Wiederherstellung immer am passenden Ziel validieren. Nach einer Teilinstallation die Diagnose und den bestehenden Zustand prüfen.
 

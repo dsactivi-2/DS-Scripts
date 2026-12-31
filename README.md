@@ -50,6 +50,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 | Projektplanung mit Init und Update | [Planungsassistent](docs/projektplanung.md) |
 
 | DevOps-Agent und Betriebswerkzeuge | [Einrichtung und Bedienung](docs/devops-agent.md) |
+| Clusterkonfiguration und Knotenrolle | [Clusterprüfung](docs/cluster-config.md) |
 
 <!-- repo-inventar:start -->
 ## Inventar aus Git
@@ -75,6 +76,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 - `plugins/ds-devops/skills/devops-backup/SKILL.md`
 - `plugins/ds-devops/skills/devops-cluster/SKILL.md`
 - `plugins/ds-devops/skills/devops-host/SKILL.md`
+- `plugins/ds-devops/tools/cluster_config.py`
 - `plugins/ds-devops/tools/host.py`
 - `plugins/ds-engineering/.claude-plugin/plugin.json`
 - `plugins/ds-engineering/.codex-plugin/plugin.json`
