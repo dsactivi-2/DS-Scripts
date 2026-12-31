@@ -1,4 +1,4 @@
-# Arbeitsstand des Codex Voice Agent Builders · 1.3.3
+# Arbeitsstand des Codex Voice Agent Builders · 1.3.4
 
 | Punkt | Stand und Beleg | Nächster Schritt und Zuständigkeit |
 |---|---|---|
@@ -15,3 +15,5 @@ Neue Regressionstests prüfen Rückrufkennungen und Mandantentrennung, mehrzeili
 Version 1.3.2 prüft zusätzlich die Migration älterer Rückrufdatenbanken und die Auslieferung auf Laufwerken ohne Hardlinks. Der Berichtsvergleich verarbeitet tief verschachtelte Daten und gleichzeitige Dateiwechsel. Die Dinko-Inspektion meldet anhand des Git-Inventars die tatsächlich vorhandenen Python-Module. Beim Vergleich identischer Zielprofile bleibt die Ausgabe leer.
 
 Version 1.3.3 erkennt Shell- und Konsolenbeispiele mit den üblichen Markdown-Bezeichnungen. Der Selbsttest prüft die Beispiele jeder mitgelieferten Skill-Datei auf Variablen, die nur ein bestimmter Host bereitstellt. Die Rückrufanleitung beschreibt den Umgang mit eigenständig benannten Datenbankregeln beim Upgrade.
+
+Version 1.3.4 erweitert die Rückrufmigration um die Eingabe eines einzelnen Regelnamens. Für mehrere geprüfte Regeln verwendet der Betreiber weiterhin eine Liste. Anleitung und Tests decken beide Eingaben ab.

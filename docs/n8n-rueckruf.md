@@ -2,7 +2,7 @@
 
 Die Builder-Vorlage registriert das LiveKit-Sprachwerkzeug `request_callback` für genau einen Anruf. Nach ausdrücklicher Bestätigung trägt der n8n-Workflow einen Rückrufauftrag in die PostgreSQL-Tabelle `voice_callback.requests` ein. Dort sieht das zuständige Team den zugeordneten Lead, die Auftragskennung und den Eingangszeitpunkt. Einen Rückruf durchführen und seinen Abschluss vermerken kann das Team im anschließenden Arbeitsablauf.
 
-Der Codex Voice Agent Builder 1.3.3 verwendet Version 1 des Toolvertrags. Zum n8n-Workflow `n8n-rueckruf.json` gehören das PostgreSQL-Schema `n8n-rueckruf.sql` und die Aktualisierung `n8n-rueckruf-upgrade.sql` für bestehende Installationen. Im entpackten Builder liegen diese Dateien unter `integrations/`, im DS-Scripts-Checkout unter `plugins/ds-agent-builder/integrations/`.
+Der Codex Voice Agent Builder 1.3.4 verwendet Version 1 des Toolvertrags. Zum n8n-Workflow `n8n-rueckruf.json` gehören das PostgreSQL-Schema `n8n-rueckruf.sql` und die Aktualisierung `n8n-rueckruf-upgrade.sql` für bestehende Installationen. Im entpackten Builder liegen diese Dateien unter `integrations/`, im DS-Scripts-Checkout unter `plugins/ds-agent-builder/integrations/`.
 
 ## Verhalten im Gespräch
 
@@ -64,15 +64,25 @@ Die Workflow-Anmeldung darf Zuordnungen lesen und Rückrufaufträge eintragen. E
 2. Führe `n8n-rueckruf-upgrade.sql` als Tabelleneigentümer aus. Es ergänzt eine fehlende Formatprüfung und erweitert die ursprüngliche UUIDv5-Regel `requests_request_id_check` auf UUIDv4 und UUIDv5. Bereits passende Regeln behalten ihren Namen und ihre Kommentare, auch wenn dieselbe Prüfung unter mehreren Namen vorkommt. Vorhandene Zuordnungen und Rückrufaufträge bleiben verwendbar.
 3. Übernimm aus `n8n-rueckruf.json` die aktualisierte Abfrage in **Rückruf eintragen → Query** und **Auftragsstand lesen → Query**. Veröffentliche den konfigurierten Workflow. Danach kann ein Aufrufer eine UUIDv4 für Status und Eintragung verwenden.
 
-Bei einer anders benannten UUIDv5-Regel bricht das Upgrade ab und zeigt Namen und Definition an. Prüfe, ob du diese Regel auf UUIDv4 erweitern möchtest. Gib dafür ihre exakte Bezeichnung mit der Sitzungseinstellung `voice_callback.legacy_uuid_constraints` frei. Dieses Beispiel läuft im Ordner der SQL-Datei mit der eingerichteten Testverbindung. Für mehrere geprüfte Regeln ergänze ihre Namen im `ARRAY`.
+Die anfängliche Tabellensperre `SHARE UPDATE EXCLUSIVE` hält weitere Upgrades und konkurrierende Schemaänderungen während der Regelprüfung zurück. Gewöhnliche Lese- und Schreibzugriffe sind mit dieser Sperre vereinbar. Benötigt das Upgrade ein `ALTER TABLE`, fordert PostgreSQL dafür die stärkere Sperre an. [PostgreSQL-Sperrmodi](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-TABLES)
+
+Bei einer anders benannten UUIDv5-Regel zeigt das Upgrade Namen und Definition an. Prüfe, ob du diese Regel auf UUIDv4 erweitern möchtest. Für einen einzelnen Namen kannst du die exakte Bezeichnung in der Sitzung setzen. Dieses Beispiel läuft im Ordner der SQL-Datei mit der eingerichteten Testverbindung.
 
 ```sh
 psql -X -v ON_ERROR_STOP=1 \
-  -c "SELECT set_config('voice_callback.legacy_uuid_constraints', ARRAY['Alte UUID-Regel']::text, false)" \
+  -c "SET voice_callback.legacy_uuid_constraints = 'requests_request_id_check_v5'" \
   -f n8n-rueckruf-upgrade.sql
 ```
 
-Die Freigabe gilt für diese Sitzung und für die ursprüngliche UUIDv5-Definition. Das Upgrade erhält Namen und Kommentare der freigegebenen Regeln. Bei einer anderen Prüfung auf `request_id` oder einem anderweitig belegten Standardnamen meldet PostgreSQL die betreffende Definition und setzt die Transaktion zurück. Gleiche diese Betreiberregel vor einer angepassten Migration mit den benötigten UUID-Formaten ab.
+Für mehrere Namen verwende ein eindimensionales PostgreSQL-Textarray. Das gilt auch für einen einzelnen Namen, dessen erstes Zeichen nach führendem Leerraum `{` oder `[` ist. Diese Zeichen leiten das Arrayformat ein. Im folgenden Beispiel ist `{Ruf,West}` ein einziger Regelname.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 \
+  -c "SELECT set_config('voice_callback.legacy_uuid_constraints', ARRAY['Alte UUID-Regel','{Ruf,West}']::text, false)" \
+  -f n8n-rueckruf-upgrade.sql
+```
+
+Bei Einzelnamen zählen Großschreibung, Leerzeichen und Kommas zum Namen. Ein leerer Wert oder ein leeres Array gibt keine Regel frei. Jede Listenposition muss einen Namen enthalten. Das Upgrade wertet die Einstellung erst bei einer anders benannten ursprünglichen UUIDv5-Regel aus. Ein ungültiges Listenformat führt dann zu einer Diagnose mit Beispiel und setzt die gesamte Transaktion zurück. Die freigegebenen Regeln behalten Namen und Kommentare. Bei einer anderen Prüfung auf `request_id` oder einem anderweitig belegten Standardnamen meldet PostgreSQL deren Definition. Gleiche diese Betreiberregel vor einer angepassten Migration mit den benötigten UUID-Formaten ab.
 
 Prüfe die wirksamen Zeilenregeln als gewöhnlicher Tabelleneigentümer. Beide Spalten müssen nach dem Upgrade `true` ergeben.
 

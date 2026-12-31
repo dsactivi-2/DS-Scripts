@@ -16,6 +16,8 @@ const current = legacy.replace('-5[0-9a-f]', '-[45][0-9a-f]');
 const standardName = 'requests_request_id_check';
 const legacyName = 'Alte UUID-Regel';
 const currentName = 'betreiber_uuid';
+const plainName = 'requests_request_id_check_v5';
+const arrayLikeName = '{Ruf,West}';
 const renamedLegacy = `ADD CONSTRAINT "Alte UUID-Regel" ${legacy};
   COMMENT ON CONSTRAINT "Alte UUID-Regel" ON voice_callback.requests IS 'Betreiberkommentar'`;
 const namedCurrent = `ADD CONSTRAINT betreiber_uuid ${current};
@@ -42,11 +44,30 @@ async function approve(db, names) {
   await db.query("SELECT set_config('voice_callback.legacy_uuid_constraints', ($1::text[])::text, false)", [names]);
 }
 
-async function expectRollback(db, expectedMessage) {
+async function rawApproval(db, value) {
+  await db.query("SELECT set_config('voice_callback.legacy_uuid_constraints', $1, false)", [value]);
+}
+
+async function expectRollback(db, expectedMessage, expectedFields = {}) {
   const before = await catalog(db);
-  await assert.rejects(db.exec(upgrade), { message: expectedMessage });
+  await assert.rejects(db.exec(upgrade), { message: expectedMessage, ...expectedFields });
   await db.exec('ROLLBACK');
   assert.deepEqual(await catalog(db), before);
+}
+
+async function checkSingleNameSettings(db) {
+  for (const value of ['', ' \t ', '{}', ` ${plainName} `, `${plainName},andere_regel`]) {
+    await rawApproval(db, value);
+    await expectRollback(db, /benötigt eine Freigabe/);
+  }
+  for (const value of ['{unvollständig', '[1:x]={name}', `{{${plainName}}}`,
+    `{NULL,${plainName}}`, `{"",${plainName}}`, `{"  ",${plainName}}`]) {
+    await rawApproval(db, value);
+    await expectRollback(db, /Ungültiges Format/, {
+      code: '22023', detail: /eindimensionales Textarray/,
+      hint: "SET voice_callback.legacy_uuid_constraints = '{requests_request_id_check_v5}'",
+    });
+  }
 }
 
 test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) => {
@@ -65,6 +86,13 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
     { name: 'Zwei umbenannte v5-Regeln mit getrennten Freigaben',
       previous: `ADD CONSTRAINT zweite_v5 ${legacy}, ${renamedLegacy}`,
       approvals: [legacyName, 'zweite_v5'], expected: [legacyName, 'zweite_v5'] },
+    { name: 'Einzelner Regelname über SET', previous: `ADD CONSTRAINT ${plainName} ${legacy}`,
+      approvals: [plainName], expected: [plainName], approvalSql: "SET voice_callback.legacy_uuid_constraints = 'requests_request_id_check_v5'" },
+    { name: 'Einzelname mit Komma und Anführungszeichen', previous: `ADD CONSTRAINT "Team ""Ruf"", West" ${legacy}`,
+      approvals: ['Team "Ruf", West'], expected: ['Team "Ruf", West'],
+      approvalSql: `SET voice_callback.legacy_uuid_constraints = 'Team "Ruf", West'` },
+    { name: 'Listenähnlicher Name als einzelnes Arrayelement', previous: `ADD CONSTRAINT "{Ruf,West}" ${legacy}`,
+      approvals: [arrayLikeName], expected: [arrayLikeName] },
     { name: 'Eigene gleichwertige UUID-Regel', previous: namedCurrent, expected: [currentName], preserve: [currentName] },
     { name: 'Doppelte gleichwertige UUID-Regel', previous: `ADD CONSTRAINT ${standardName} ${current}, ${namedCurrent}`,
       expected: [standardName, currentName], preserve: [standardName, currentName] },
@@ -74,7 +102,7 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
     { name: 'Eigene UUID-Regel', previous: 'ADD CONSTRAINT eigene_uuid CHECK (length(request_id) = 36)', unknown: 'eigene_uuid' },
     { name: 'Belegter Standardname', previous: "ADD CONSTRAINT requests_request_id_check CHECK (lead_id <> '')", unknown: 'requests_request_id_check' },
   ];
-  for (const { name, previous, unknown, shadowTables, approvals = [], expected = [standardName], preserve = [] } of cases) {
+  for (const { name, previous, unknown, shadowTables, approvalSql, approvals = [], expected = [standardName], preserve = [] } of cases) {
     await t.test(name, async (scenario) => {
       await db.exec(owner);
       await approve(db, []);
@@ -115,7 +143,15 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
             await expectRollback(db, /benötigt eine Freigabe/);
             await approve(db, ['anderer_name', ...approvals.slice(1)]);
             await expectRollback(db, /benötigt eine Freigabe/);
-            await approve(db, approvals);
+            if (approvals[0] === plainName) await checkSingleNameSettings(db);
+            if (approvals[0] === arrayLikeName) {
+              await rawApproval(db, arrayLikeName);
+              await expectRollback(db, /benötigt eine Freigabe/);
+            }
+            if (approvalSql) await db.exec(approvalSql);
+            else await approve(db, approvals);
+          } else {
+            await rawApproval(db, '{irrelevant');
           }
           const before = await catalog(db);
           await db.exec(upgrade);
@@ -131,6 +167,7 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
           for (const rule of before.rules.filter(rule => approvals.includes(rule.conname))) {
             assert.equal(installed.rules.find(updated => updated.conname === rule.conname).annotation, rule.annotation);
           }
+          await rawApproval(db, '{{unbenutzt');
           await db.exec(upgrade);
           assert.deepEqual(await catalog(db), installed);
         }

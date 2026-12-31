@@ -1,5 +1,9 @@
 # Changelog
 
+## Codex Voice Agent Builder 1.3.4
+
+Die Rückrufmigration akzeptiert die Freigabe für eine umbenannte UUIDv5-Regel als einzelnen Namen. Für mehrere Regeln gilt weiterhin die PostgreSQL-Liste. Der Betreiber erhält bei einer benötigten, fehlerhaften Freigabe einen Hinweis zur Eingabe. [Anleitung](docs/n8n-rueckruf.md)
+
 ## Codex Voice Agent Builder 1.3.3
 
 Der Selbsttest erkennt auch `shell`, `console` und Shell-Sitzungen in den Markdown-Beispielen der Skills. Die PostgreSQL-Migration berücksichtigt bereits vorhandene Betreiberregeln für Rückrufkennungen. Die Profilanleitung erklärt, wie du den Kurznamen `voice-builder` im geöffneten Mac-Terminal aktivierst.
