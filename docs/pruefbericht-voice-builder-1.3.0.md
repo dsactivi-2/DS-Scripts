@@ -14,3 +14,9 @@ Geprüft wurde die ZIP mit SHA-256 `a606d818a96d242f2af65c4e4677b9d11b754700d42a
 | Herkunft und Automatisierung | Der reproduzierte ECC-Bericht war bytegleich mit `knowledge/ecc-vergleich.json`. Beide Workflow-Schemata sowie die Ruff-Prüfung von 49 Python-Dateien bestanden. Die lokale Zizmor-Prüfung meldete null aktive Befunde und drei unterdrückte Hinweise. |
 
 Dieses Protokoll dokumentiert lokale Prüfungen. Ein Anbieterpreis, die Hörqualität, die Berechtigungen eines echten MCP-Dienstes und die Wirkung eines produktiven Webhooks benötigen Nachweise aus dem vorgesehenen Testsystem. Die Projektprüfung in GitHub Actions ist für PRs, Pushes auf `main` und manuelle Starts konfiguriert.
+
+## Abgleich mit dem GitHub-Merge-Stand
+
+Für DS-Scripts PR #9, Profil-Commit `7c10b93`, testete GitHub den vorläufigen Merge `1d21fb1` mit dem Hauptbranch `665cbb0`. Die Workflowprüfung bestand, die LiveKit- und die Docker-Prüfung schlugen fehl. Der vorläufige Merge unterschied sich vom Paketstand an genau einer Stelle. Er hob das Docker-Basisimage von Python 3.13 auf 3.15 an. Im separaten lokalen Checkout dieses Merge-Commits bestanden die 91 Tests. Danach meldete die Paketprüfung wie vorgesehen eine Abweichung der ZIP. Der separate Docker-Bau brach bei der Installation von `livekit-plugins-silero==1.9.7` ab. Laut Paketmetadaten unterstützt diese Version Python `>=3.10.0,<3.15`. [GitHub-Prüflauf zum vorläufigen Merge](https://github.com/dsactivi-2/DS-Scripts/actions/runs/52889470507)
+
+Der PR übernimmt die Hauptbranch-Historie und behält für die Sprachvorlage dieser Ausgabe Python 3.13 bei. Die ZIP und ihr Tag bleiben eindeutig prüfbar. Vor einem späteren Wechsel auf Python 3.15 müssen die gewählten Modellpakete die Zielversion unterstützen, die Docker-Prüfung bestehen und die geänderten Vorlagen eine neue Archivversion erhalten.
