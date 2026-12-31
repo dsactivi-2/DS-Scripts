@@ -2,20 +2,21 @@
 
 ## Aktueller Prüfstand
 
-- [DS-Scripts-acae406c3d36.zip](DS-Scripts-acae406c3d36.zip) · Wizards 1.3.2, DevOps 1.0.4 und Engineering 1.1.4 aus [Commit acae406c3d36](https://github.com/dsactivi-2/DS-Scripts/commit/acae406c3d369e5db8ea9c5a05385a0395357ee6)
+- [DS-Scripts-7abde8c6d2c6.zip](DS-Scripts-7abde8c6d2c6.zip) · Wizards 1.3.2, DevOps 1.0.5 und Engineering 1.1.4 aus [Commit 7abde8c6d2c6](https://github.com/dsactivi-2/DS-Scripts/commit/7abde8c6d2c6a1fe3ef61345c024b64bb2748b65)
 - [my_workflows-6382a06a4699.zip](my_workflows-6382a06a4699.zip)
 - [voice-hormones-und-berater-f29234dbfefe.zip](voice-hormones-und-berater-f29234dbfefe.zip)
 
-Das Hormonpaket enthält das Runtime-Wheel sowie die Plugin- und Skill-Archive für die Entwicklung. Das DS-Scripts-Archiv enthält die Python-3.13-Sprachvorlage, die geprüften Cluster- und fail2ban-Werkzeuge sowie die überarbeiteten Plugin- und Vorlagenprüfungen.
+Das Hormonpaket enthält das Runtime-Wheel sowie die Plugin- und Skill-Archive für die Entwicklung. Das DS-Scripts-Archiv enthält die Python-3.13-Sprachvorlage, DevOps 1.0.5 mit geprüftem kubeadm-Pfad und beiden K3s-Beitrittsformen sowie die [Prüfbelege zu PR 5](../docs/pruefung-pr5.md).
 
 Du kannst die DS-Scripts-ZIP aus einem Git-Checkout bytegleich reproduzieren.
 
 ```bash
-git archive --format=zip --prefix=DS-Scripts/ --output=DS-Scripts-acae406c3d36.zip acae406c3d369e5db8ea9c5a05385a0395357ee6 -- . ':(exclude)downloads'
+git archive --format=zip --prefix=DS-Scripts/ --output=DS-Scripts-7abde8c6d2c6.zip 7abde8c6d2c6a1fe3ef61345c024b64bb2748b65 -- . ':(exclude)downloads'
 ```
 
 ## Frühere Stände
 
+- [DS-Scripts-acae406c3d36.zip](DS-Scripts-acae406c3d36.zip) · Wizards 1.3.2, DevOps 1.0.4 und Engineering 1.1.4 aus [Commit acae406c3d36](https://github.com/dsactivi-2/DS-Scripts/commit/acae406c3d369e5db8ea9c5a05385a0395357ee6)
 - [DS-Scripts-778f9c4a9157.zip](DS-Scripts-778f9c4a9157.zip) · Wizards 1.3.1, DevOps 1.0.3 und Engineering 1.1.3 aus [Commit 778f9c4a9157](https://github.com/dsactivi-2/DS-Scripts/commit/778f9c4a91571385e55afe95c41654593ab901ed)
 
 - [DS-Scripts-c54058098572.zip](DS-Scripts-c54058098572.zip) · vorheriger geprüfter DS-Scripts-Quellstand
