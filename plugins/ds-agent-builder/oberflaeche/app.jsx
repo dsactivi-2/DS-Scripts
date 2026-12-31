@@ -31,7 +31,7 @@ function CompareReports() {
   const visible = keys.filter(key => showAll || !first || !second || first.data[key] !== second.data[key]);
   return <section>
     <h2>Prüfberichte vergleichen</h2>
-    <p>Öffne lokale JSON-Berichte aus Training oder Wissenstest. Beide Dateien bleiben im Browser.</p>
+    <p>Öffne zwei lokale JSON-Berichte derselben Prüfung. Beide Dateien bleiben im Browser.</p>
     <div className="files">{['Bisheriger Bericht', 'Neuer Bericht'].map((label, i) =>
       <label key={label}>{label}<input type="file" accept=".json,application/json" onChange={e => load(e.target.files[0], i)} /></label>)}</div>
     {message && <p role="alert">{message}</p>}
@@ -44,13 +44,18 @@ function CompareReports() {
 
 function App() {
   const [page, setPage] = useState('Module');
+  const sections = {
+    Module: { title: 'Module der Sprachvorlage', key: 'module' },
+    Anbindungen: { title: 'Anbindungen und Rechte', key: 'anbindungen' },
+    Prüfwerkzeuge: { title: 'Prüfwerkzeuge im Terminal', key: 'pruefwerkzeuge' },
+  };
   const catalog = window.voiceBuilderCatalog;
   return <>
     <header><p>Codex · Entwicklungsprofil</p><h1>Voice Agent Builder</h1></header>
-    <nav aria-label="Bereiche">{['Module', 'Anbindungen', 'Prüfberichte'].map(name => <button key={name} aria-pressed={name === page} onClick={() => setPage(name)}>{name}</button>)}</nav>
+    <nav aria-label="Bereiche">{[...Object.keys(sections), 'Prüfberichte'].map(name => <button key={name} aria-pressed={name === page} onClick={() => setPage(name)}>{name}</button>)}</nav>
     {page === 'Prüfberichte' ? <CompareReports /> : !catalog ? <p role="alert">Öffne die Ansicht aus der ausgepackten Profil-ZIP. Dort liegt der Katalog dieser Version.</p> :
-      <section><h2>{page === 'Module' ? 'Module der Sprachvorlage' : 'Anbindungen und Rechte'}</h2>
-        <dl>{Object.entries(page === 'Module' ? catalog.module : catalog.anbindungen).map(([name, value]) =>
+      <section><h2>{sections[page].title}</h2>
+        <dl>{Object.entries(catalog[sections[page].key]).map(([name, value]) =>
           <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></section>}
   </>;
 }

@@ -27,6 +27,8 @@ Bei „React“ klären, ob eine Bedienoberfläche im Browser oder ReAct gemeint
 
 Vergleiche fachlichen Erfolg und Hörurteil in der gewünschten Sprache, Zeit vom Ende der Nutzerrede bis zum ersten hörbaren Ton, Abbruchzeit beim Unterbrechen und Kosten je abgeschlossenem Vorgang. Aufzeichnungen, wenn sie für den Test freigegeben sind, dienen als Beleg. Ein Texttest allein belegt die Audioqualität nicht.
 
+Für die Kostenentscheidung mit `sprachkosten` dieselben Fälle, Abrechnungseinheiten und die Telefoniekosten je Architektur vergleichen. Werte Zeit bis zum ersten Ton, Unterbrechbarkeit und fachlichen Erfolg separat aus.
+
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 
@@ -34,6 +36,9 @@ Vergleiche fachlichen Erfolg und Hörurteil in der gewünschten Sprache, Zeit vo
 - `dinko-umbau`
 - `gespraechslage`
 - `gespraechstraining`
+- `mcp-pruefung`
+- `modul-regression`
+- `sprachkosten`
 - `voice-architektur`
 - `werkzeugvertrag`
 <!-- repo-inventar:ende -->

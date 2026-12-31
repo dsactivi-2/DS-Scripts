@@ -5,6 +5,8 @@
 
 Vor dem Merge `bash plugins/ds-wizards/scripts/check.sh` ausführen. Voraussetzungen und Plugin-Bedienung stehen in [Projektprüfung](docs/projektpruefung.md). Bestehende Versionsarchive erhalten.
 
+Für Arbeiten am Voice Agent Builder zuerst die [Anleitung des Profils](plugins/ds-agent-builder/CLAUDE.md) und seinen [Arbeitsstand](plugins/ds-agent-builder/ISSUES.md) lesen.
+
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 
@@ -38,11 +40,17 @@ Vor dem Merge `bash plugins/ds-wizards/scripts/check.sh` ausführen. Voraussetzu
 - `plugins/ds-agent-builder/skills/dinko-umbau/SKILL.md`
 - `plugins/ds-agent-builder/skills/gespraechslage/SKILL.md`
 - `plugins/ds-agent-builder/skills/gespraechstraining/SKILL.md`
+- `plugins/ds-agent-builder/skills/mcp-pruefung/SKILL.md`
+- `plugins/ds-agent-builder/skills/modul-regression/SKILL.md`
+- `plugins/ds-agent-builder/skills/sprachkosten/SKILL.md`
 - `plugins/ds-agent-builder/skills/voice-architektur/SKILL.md`
 - `plugins/ds-agent-builder/skills/werkzeugvertrag/SKILL.md`
 - `plugins/ds-agent-builder/tools/builder.py`
 - `plugins/ds-agent-builder/tools/connectors.py`
 - `plugins/ds-agent-builder/tools/gespraechstraining.py`
+- `plugins/ds-agent-builder/tools/mcp_pruefung.py`
+- `plugins/ds-agent-builder/tools/modulpruefung.py`
+- `plugins/ds-agent-builder/tools/sprachkosten.py`
 - `plugins/ds-agent-builder/tools/template_source.py`
 - `plugins/ds-agent-builder/tools/voice_builder.py`
 - `plugins/ds-agent-builder/tools/wissenstest.py`
@@ -74,13 +82,18 @@ Vor dem Merge `bash plugins/ds-wizards/scripts/check.sh` ausführen. Voraussetzu
 - `plugins/ds-wizards/.codex-plugin/plugin.json`
 - `plugins/ds-wizards/scripts/check.sh`
 - `plugins/ds-wizards/skills/ds-wizards/SKILL.md`
+- `scripts/compare_ecc_plugin.py`
 - `scripts/package_voice_builder.py`
 - `scripts/requirements.txt`
 - `scripts/sync_repo.py`
 - `scripts/validate_automation.py`
 - `tests/test_agent_builder.py`
 - `tests/test_builder_connectors.py`
+- `tests/test_builder_mcp_pruefung.py`
+- `tests/test_builder_modulpruefung.py`
+- `tests/test_builder_sprachkosten.py`
 - `tests/test_devops.py`
+- `tests/test_ecc_comparison.py`
 - `tests/test_engineering_tools.py`
 - `tests/test_gespraechstraining.py`
 - `tests/test_inventory.py`

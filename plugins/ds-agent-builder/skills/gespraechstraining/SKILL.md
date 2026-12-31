@@ -48,6 +48,9 @@ python3 -B "$tool" ableiten "$arbeit/lernset.json"
 - `dinko-umbau`
 - `gespraechslage`
 - `gespraechstraining`
+- `mcp-pruefung`
+- `modul-regression`
+- `sprachkosten`
 - `voice-architektur`
 - `werkzeugvertrag`
 <!-- repo-inventar:ende -->

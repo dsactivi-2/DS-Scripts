@@ -11,6 +11,8 @@ Halte für jedes Modul fest, was es erhält, was es liefert und wie es austausch
 
 Nutze für Audio `voice-architektur`, für Wissensauswahl die Entscheidungshilfe in `knowledge/memory.md`, für Werkzeuggrenzen `werkzeugvertrag`, für Hormonprofile `gespraechslage` und für den Umbau eines vorhandenen Agenten `dinko-umbau`. Das Paket enthält unter `automation/` die bestehende Kaskadenvorlage für einen späteren Bauauftrag. Der Generator `tools/builder.py build` erstellt lokale Codex-Zielprofile. Ein so erzeugtes Profil und ein gestarteter Telefonagent haben unterschiedliche Abnahmekriterien.
 
+Bei Änderungen an einem bestehenden Modul `modul-regression` einbeziehen. Bei einem neuen MCP-Server die genannte Konfiguration über `mcp-pruefung` einordnen. Für einen Kostenvergleich zuerst Kanal, Messfälle und Tarifstand vereinbaren und mit `sprachkosten` rechnen. Die drei Planoptionen heißen `--modulaenderung`, `--mcp-pruefung` und `--kostenvergleich`.
+
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 
@@ -18,6 +20,9 @@ Nutze für Audio `voice-architektur`, für Wissensauswahl die Entscheidungshilfe
 - `dinko-umbau`
 - `gespraechslage`
 - `gespraechstraining`
+- `mcp-pruefung`
+- `modul-regression`
+- `sprachkosten`
 - `voice-architektur`
 - `werkzeugvertrag`
 <!-- repo-inventar:ende -->

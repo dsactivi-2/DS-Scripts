@@ -4,7 +4,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 
 ## Codex Voice Agent Builder
 
-[Profil herunterladen und im lokalen Codex starten](docs/voice-builder-profil.md) · [Versionierte ZIP](downloads/Codex-Voice-Agent-Builder-1.2.0.zip) · [Plugin mit Skills und Shell](plugins/ds-agent-builder)
+[Profil herunterladen und im lokalen Codex starten](docs/voice-builder-profil.md) · [Versionierte ZIP](downloads/Codex-Voice-Agent-Builder-1.3.0.zip) · [Plugin mit Skills und Shell](plugins/ds-agent-builder) · [Prüfbericht 1.3.0](docs/pruefbericht-voice-builder-1.3.0.md)
 
 | Werkzeug | Aufgabe | Anleitung |
 |---|---|---|
@@ -12,6 +12,10 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 | [Profilgenerator für acht Rollen](plugins/ds-agent-builder/tools/builder.py) | Einzelnes Codex-Zielprofil erzeugen oder zwei Versionen vergleichen | [Gemeinsamer Profilgenerator](docs/agent-builder.md) |
 | [Transkripttraining](plugins/ds-agent-builder/tools/gespraechstraining.py) | Übungen fürs Team und Vorher-Nachher-Testfälle für Agenten | [Gesprächstraining](docs/gespraechstraining.md) |
 | [Wissenstest](plugins/ds-agent-builder/tools/wissenstest.py) | Antwortqualität, Belege und Zugriffsgrenzen vergleichen | [Pilot bedienen](docs/wissenstest.md) |
+| [Modulprüfung](plugins/ds-agent-builder/tools/modulpruefung.py) | Folgen einer Moduländerung und offene Prüffälle finden | [Modulprüfung](docs/modulpruefung.md) |
+| [MCP-Prüfung](plugins/ds-agent-builder/tools/mcp_pruefung.py) | Versionsbindungen in einer MCP-Konfiguration prüfen | [MCP-Prüfung](docs/mcp-pruefung.md) |
+| [Sprachkosten](plugins/ds-agent-builder/tools/sprachkosten.py) | Realtime und Kaskade mit eigenen Tarifen vergleichen | [Kosten berechnen](docs/sprachkosten.md) |
+| [ECC-Vergleich](scripts/compare_ecc_plugin.py) | ECC-Git-Commit mit dem veröffentlichten Paket vergleichen | [Auswahl und Herkunft](docs/ecc-im-voice-builder.md) |
 | [Profilpaket erstellen](scripts/package_voice_builder.py) | Reproduzierbare ZIP für einen anderen Computer bauen | [Paketpflege](docs/voice-builder-profil.md#archiv-neu-erzeugen) |
 
 ## Ziel
@@ -97,11 +101,17 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 - `plugins/ds-agent-builder/skills/dinko-umbau/SKILL.md`
 - `plugins/ds-agent-builder/skills/gespraechslage/SKILL.md`
 - `plugins/ds-agent-builder/skills/gespraechstraining/SKILL.md`
+- `plugins/ds-agent-builder/skills/mcp-pruefung/SKILL.md`
+- `plugins/ds-agent-builder/skills/modul-regression/SKILL.md`
+- `plugins/ds-agent-builder/skills/sprachkosten/SKILL.md`
 - `plugins/ds-agent-builder/skills/voice-architektur/SKILL.md`
 - `plugins/ds-agent-builder/skills/werkzeugvertrag/SKILL.md`
 - `plugins/ds-agent-builder/tools/builder.py`
 - `plugins/ds-agent-builder/tools/connectors.py`
 - `plugins/ds-agent-builder/tools/gespraechstraining.py`
+- `plugins/ds-agent-builder/tools/mcp_pruefung.py`
+- `plugins/ds-agent-builder/tools/modulpruefung.py`
+- `plugins/ds-agent-builder/tools/sprachkosten.py`
 - `plugins/ds-agent-builder/tools/template_source.py`
 - `plugins/ds-agent-builder/tools/voice_builder.py`
 - `plugins/ds-agent-builder/tools/wissenstest.py`
@@ -133,13 +143,18 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 - `plugins/ds-wizards/.codex-plugin/plugin.json`
 - `plugins/ds-wizards/scripts/check.sh`
 - `plugins/ds-wizards/skills/ds-wizards/SKILL.md`
+- `scripts/compare_ecc_plugin.py`
 - `scripts/package_voice_builder.py`
 - `scripts/requirements.txt`
 - `scripts/sync_repo.py`
 - `scripts/validate_automation.py`
 - `tests/test_agent_builder.py`
 - `tests/test_builder_connectors.py`
+- `tests/test_builder_mcp_pruefung.py`
+- `tests/test_builder_modulpruefung.py`
+- `tests/test_builder_sprachkosten.py`
 - `tests/test_devops.py`
+- `tests/test_ecc_comparison.py`
 - `tests/test_engineering_tools.py`
 - `tests/test_gespraechstraining.py`
 - `tests/test_inventory.py`

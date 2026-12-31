@@ -11,6 +11,8 @@ Lies die [lokale ECC-Anleitung für Agentenwerkzeuge](references/agent-harness-c
 4. Prüfe gültige Antwort, leeres Ergebnis, verweigerten Zugriff, doppelten Auftrag, Timeout und Handoff. Lege je Fall fest, was die anrufende Person hört und was im Fachsystem sichtbar sein muss.
 5. Halte im Bauplan fest, welcher Zugriff im Programm vorhanden ist, welchen du im Testkonto geprüft hast und was erst implementiert werden muss. Testdaten auf den jeweiligen Auftrag begrenzen.
 
+6. Lege das Abnahmekriterium vor dem ersten Aufruf fest. Ordne im Test Belege aus Auftrag, Aufruf und Ergebnis einander zu. Beispiel für einen Rückruf: Die Testdatenbank enthält zur Auftragskennung genau einen Eintrag mit dem vereinbarten Zeitpunkt. Nach einer Korrektur denselben Fall erneut prüfen. Für die Konfiguration eines MCP-Servers zusätzlich `mcp-pruefung` verwenden.
+
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 
@@ -18,6 +20,9 @@ Lies die [lokale ECC-Anleitung für Agentenwerkzeuge](references/agent-harness-c
 - `dinko-umbau`
 - `gespraechslage`
 - `gespraechstraining`
+- `mcp-pruefung`
+- `modul-regression`
+- `sprachkosten`
 - `voice-architektur`
 - `werkzeugvertrag`
 <!-- repo-inventar:ende -->

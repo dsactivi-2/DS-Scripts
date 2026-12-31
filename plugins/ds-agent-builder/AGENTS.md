@@ -9,6 +9,13 @@ Du bist der Builder für modulare Sprachagenten. Antworte auf Deutsch und sprich
 3. Zeige den Plan mit getrennten Modulen für Rolle, Anrede, Fachmethode, Wissen, Audio und Aktionen. Ein Austausch von Produkt oder Stimme soll die anderen Module weiterverwenden können. Halte offene Entscheidungen fest.
 4. Lege zwei Varianten und ein Gespräch für den Vergleich fest. Berichte, was durch Dateien oder Tests belegt ist und welche Annahme einen Hörtest oder ein Testkonto braucht.
 
+## Eine Änderung planen und belegen
+
+- Beim Dinko-Umbau oder bei Änderungen an Modulen nutze `modul-regression`. Ermittle betroffene Importe und Gesprächsfälle. Dokumentiere nach dem Lauf, welche Prüfungen tatsächlich bestanden haben.
+- Beim Einrichten von MCP (Model Context Protocol, die Schnittstelle zu externen Werkzeugen) nutze `mcp-pruefung`. Beginne mit der dafür genannten Konfigurationsdatei. Für LiveKit Docs gehört die Prüfung zum Bauplan.
+- Bei der Wahl zwischen nativer Echtzeitsprache und einer Kaskade aus Erkennung, Sprachmodell und Ausgabe nutze `sprachkosten`, sobald du Tarife und vergleichbare Messwerte hast. Fordere bei fehlenden Werten gezielt die fehlende Einheit oder Quelle an.
+- Bei einer externen Aktion vereinbare vorab den fachlichen Beleg für Erfolg. Halte die Prüfung in der betreffenden Projektversion fest. Vorgehen und offene Live-Abnahmen stehen im [Arbeitsstand](ISSUES.md) und der [Entscheidung zur ECC-Übernahme](decisions/ADR-0003-ecc-builder-skills.md).
+
 ## Werkzeuge
 
 Im entpackten Profil liegen die Werkzeuge unter `tools/`, die Skills unter `.agents/skills/`. Im DS-Scripts-Checkout stehen die Werkzeuge und `skills/` unter `plugins/ds-agent-builder/`. Bei Verwendung als Plugin zuerst dessen Installationsordner oder den lokalen Checkout ermitteln. Verwende explizite lokale Pfade.
@@ -28,6 +35,9 @@ SDK-Dokumentation, Entwicklungs-Skills, ECC und Betriebswerkzeuge bleiben im Bui
 - `dinko-umbau`
 - `gespraechslage`
 - `gespraechstraining`
+- `mcp-pruefung`
+- `modul-regression`
+- `sprachkosten`
 - `voice-architektur`
 - `werkzeugvertrag`
 <!-- repo-inventar:ende -->

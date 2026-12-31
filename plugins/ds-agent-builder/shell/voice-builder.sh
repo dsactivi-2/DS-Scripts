@@ -25,8 +25,12 @@ case "${1:-hilfe}" in
     shift
     exec "$python_bin" -B "$profile_dir/tools/template_source.py" "$@"
     ;;
-  training|wissenstest)
-    if [[ $1 == training ]]; then tool=gespraechstraining; else tool=wissenstest; fi
+  training|wissenstest|modulpruefung|mcp-pruefung|sprachkosten)
+    case "$1" in
+      training) tool=gespraechstraining ;;
+      mcp-pruefung) tool=mcp_pruefung ;;
+      *) tool=$1 ;;
+    esac
     shift
     exec "$python_bin" -B "$profile_dir/tools/$tool.py" "$@"
     ;;
@@ -40,6 +44,9 @@ case "${1:-hilfe}" in
     echo "  ansicht [--port N]    Modulkatalog und Prüfberichte im lokalen Browser ansehen"
     echo "  rollen | connectoren  Gemeinsame Rollen und Codex-Leseadapter anzeigen"
     echo "  training --help       Transkripte für Coaching und Agententests auswerten"
+    echo "  modulpruefung DATEI   Python-Module und offene Prüffälle für eine Änderung ermitteln"
+    echo "  mcp-pruefung DATEI    Lokale MCP-Konfiguration auf Versionsbindung prüfen (JSON/TOML)"
+    echo "  sprachkosten DATEI    Gesprächskosten aus Messwerten und eigenen Tarifen vergleichen"
     echo "  wissenstest --help    Wissensabruf an einem festen Fragensatz messen"
     ;;
   *) echo "Unbekannter Befehl: $1. Mit hilfe die verfügbaren Befehle anzeigen." >&2; exit 2 ;;

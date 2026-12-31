@@ -54,8 +54,35 @@ class PortableVoiceBuilder(unittest.TestCase):
             catalog = json.loads((profile / ".agents/plugins/marketplace.json").read_text())
             self.assertEqual(catalog["plugins"][0]["source"]["path"], "./")
             self.assertTrue((profile / "automation/profile_import.py").is_file())
-            self.assertTrue((profile / "oberflaeche/katalog.js").is_file())
-            self.assertEqual(len(list(profile.glob(".agents/skills/*/SKILL.md"))), 6)
+            catalog_js = (profile / "oberflaeche/katalog.js").read_text()
+            content = json.loads(catalog_js.removeprefix("window.voiceBuilderCatalog = ").rstrip().removesuffix(";"))
+            self.assertEqual(set(content["pruefwerkzeuge"]), {"modul-regression", "mcp-pruefung", "sprachkosten"})
+            skills = {f.parent.name for f in profile.glob(".agents/skills/*/SKILL.md")}
+            self.assertEqual(skills, {"agent-builder", "dinko-umbau", "gespraechslage", "gespraechstraining",
+                                      "voice-architektur", "werkzeugvertrag", "modul-regression", "mcp-pruefung", "sprachkosten"})
+            for required in ("CLAUDE.md", "ISSUES.md", "decisions/ADR-0003-ecc-builder-skills.md", "knowledge/ecc-vergleich.json",
+                             "docs/modulpruefung.md", "docs/mcp-pruefung.md", "docs/sprachkosten.md"):
+                self.assertTrue((profile / required).is_file(), required)
+            manifests = [json.loads((profile / f".{host}-plugin/plugin.json").read_text()) for host in ("codex", "claude")]
+            self.assertTrue(all(meta["skills"] == "./.agents/skills/" for meta in manifests))
+            self.assertEqual(manifests[0]["version"], manifests[1]["version"])
+            self.assertIn("modul-regression", plan["skills"])
+            self.assertNotIn("sprachkosten", plan["skills"])
+            self.assertNotIn("mcp-pruefung", plan["skills"])
+            plain = json.loads(run("plan", "--role", "support", "--channel", "browser").stdout)
+            self.assertEqual(plain["pruefwerkzeuge"], [])
+            docs = json.loads(run("plan", "--role", "support", "--channel", "browser", "--integration", "livekit-docs",
+                                  "--mcp-pruefung", "--kostenvergleich").stdout)
+            self.assertEqual([item["skill"] for item in docs["pruefwerkzeuge"]], ["mcp-pruefung", "sprachkosten"])
+            modules = json.loads(run("plan", "--role", "support", "--channel", "browser", "--modulaenderung").stdout)
+            self.assertEqual([item["skill"] for item in modules["pruefwerkzeuge"]], ["modul-regression"])
+            self.assertEqual(run("mcp-pruefung", str(profile / "fixtures/mcp-pruefung/beispiel.json")).returncode, 1)
+            self.assertEqual(run("mcp-pruefung", str(profile / "fehlt.json")).returncode, 2)
+            self.assertEqual(run("sprachkosten", str(profile / "fixtures/sprachkosten/vergleich.json")).returncode, 0)
+            self.assertEqual(run("modulpruefung", "voice_runtime/lookup.py").returncode, 0)
+            self.assertNotEqual(run("modulpruefung", "gibt-es-nicht.py").returncode, 0)
+            self.assertFalse((profile / "hooks").exists() or (profile / ".mcp.json").exists())
+            self.assertFalse(list((profile / "automation").rglob("SKILL.md")))
             self.assertFalse(list(base.rglob("voice-projects")))
             evidence = profile / ".agents/skills/werkzeugvertrag/references/agent-harness-construction.md"
             evidence.write_text("verändert")

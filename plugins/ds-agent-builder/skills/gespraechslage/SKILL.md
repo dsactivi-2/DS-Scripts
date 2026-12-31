@@ -16,6 +16,9 @@ Der vorhandene Wizard baut eine STT–LLM–TTS-Kaskade und unterstützt aus, ve
 - `dinko-umbau`
 - `gespraechslage`
 - `gespraechstraining`
+- `mcp-pruefung`
+- `modul-regression`
+- `sprachkosten`
 - `voice-architektur`
 - `werkzeugvertrag`
 <!-- repo-inventar:ende -->

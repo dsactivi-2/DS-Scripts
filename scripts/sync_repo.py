@@ -53,7 +53,8 @@ def main():
         if plugin / ".codex-plugin/inventory.compact" in files:
             own_index = [f"- `{s.parent.name}`" for s in skills]
             skill_indices.update({s: own_index for s in skills})
-            skill_indices[plugin / "AGENTS.md"] = own_index
+            for name in ("AGENTS.md", "CLAUDE.md"):
+                skill_indices[plugin / name] = own_index
         targets.update(s for s in files if s.is_relative_to(plugin) and
                        (s.name in {"README.md", "AGENTS.md", "CLAUDE.md"} or policy(s)
                         or (s.parent == plugin / "agents" and s.suffix == ".md")))

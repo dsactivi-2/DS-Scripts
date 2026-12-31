@@ -2,7 +2,9 @@
 
 ## Codex Voice Agent Builder
 
-[Codex-Voice-Agent-Builder-1.2.0.zip](Codex-Voice-Agent-Builder-1.2.0.zip) enthält das lokale Entwicklungsprofil, seine sechs Skills, die modularen Vorlagen, die Browseransicht und die Werkzeuge für Training und Vergleiche. [Bedienung und Selbsttest](../docs/voice-builder-profil.md)
+[Codex-Voice-Agent-Builder-1.3.0.zip](Codex-Voice-Agent-Builder-1.3.0.zip) enthält neun projektlokale Skills, Shell-Befehle, Werkzeuge, Vorlagen, ADR und Issue-Tracker. Neu sind die Modulprüfung, die MCP-Prüfung und der Kostenvergleich. [Bedienung und Selbsttest](../docs/voice-builder-profil.md) · [Prüfbericht 1.3.0](../docs/pruefbericht-voice-builder-1.3.0.md)
+
+Vorgängerversion: [Codex-Voice-Agent-Builder-1.2.0.zip](Codex-Voice-Agent-Builder-1.2.0.zip) enthält das lokale Entwicklungsprofil, seine sechs Skills, die modularen Vorlagen, die Browseransicht und die Werkzeuge für Training und Vergleiche. [Bedienung und Selbsttest](../docs/voice-builder-profil.md)
 
 ## Aktueller Prüfstand
 

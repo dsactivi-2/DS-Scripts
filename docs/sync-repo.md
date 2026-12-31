@@ -10,4 +10,4 @@ Root-README, AGENTS.md, CLAUDE.md, SECURITY.md und Markdown-Policies unter polic
 
 Auch die Plugin-Kataloge selbst benötigen inventory.enabled neben der marketplace.json. Neue Projekte aus dem Repo-Wizard erhalten ausschließlich das Inventarskript und den Workflow.
 
-Ein Entwicklungsplugin kann zusätzlich mit `.codex-plugin/inventory.compact` die Aufzählung in seinen Skills und seiner AGENTS.md auf die eigenen Skillnamen begrenzen. Codex Voice Agent Builder nutzt das für seine sechs Skills. Das vollständige Werkzeuginventar bleibt in den Markdown-Dateien am Repository-Einstieg verfügbar. Die exportierte Profil-ZIP enthält die fachlichen Anleitungen und einen eigenen Modulkatalog.
+Ein Entwicklungsplugin kann zusätzlich mit `.codex-plugin/inventory.compact` die Aufzählung in seinen Skills und den beiden Dateien AGENTS.md und CLAUDE.md auf die eigenen Skillnamen begrenzen. Codex Voice Agent Builder nutzt diesen Abgleich. Das vollständige Werkzeuginventar bleibt in den Markdown-Dateien am Repository-Einstieg verfügbar. Die exportierte Profil-ZIP enthält die fachlichen Anleitungen und einen eigenen Modulkatalog.

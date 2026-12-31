@@ -1,5 +1,9 @@
 # Changelog
 
+## Codex Voice Agent Builder 1.3.0
+
+Drei neue Skills prüfen die Folgen von Moduländerungen, die Versionsbindungen von MCP-Konfigurationen und die Kosten pro Gespräch. Der Planer wählt die passenden Fähigkeiten über Umbau, Integration oder Vergleichsauftrag. Der Selbsttest prüft die neun Skills und ihre lokalen Einstiege. Profil, Claude-Anleitung, ADR und Issue-Tracker sind gemeinsam in der ZIP enthalten. Das ECC-Vergleichswerkzeug dokumentiert den konkreten Fork-Commit neben dem Release 2.2.3.
+
 ## Codex Voice Agent Builder 1.2.0
 
 Eigenständiges Codex-Profil mit sechs Skills, Shell, reproduzierbarer ZIP und lokaler React-Ansicht. Der spezialisierte Voice-Planer und der gemeinsame Generator für acht Rollen haben eigene Einstiege. Die Sprachvorlage besteht aus austauschbaren Runtime-Modulen mit separatem Zustand pro Anruf. Ein optionaler n8n-Rückruf erhält einen eigenen Vertrag. Synthetische Trainingsfälle, Messungen und ein Wissensvergleich machen Verbesserungen prüfbar. Die ausgewählte ECC-Anleitung stammt aus Version 2.2.3 und liegt mit MIT-Lizenz bei.

@@ -9,6 +9,8 @@ Lege eine Zuordnung Quelle → Ziel → Test vor. Entferne Kampagnenannahmen wie
 
 Nach dem Bauauftrag in separatem Branch arbeiten. Ausgangstests ausführen, neue Fälle hinzufügen und ausschließlich simulierte Geschäftssysteme bis zur gezielten Freigabe verwenden. Prüfe fachfremde Rückfrage, Korrektur, Gesprächsabbruch, Verbindungsende, doppelte Zustellung und falschen Mandanten. Wiederverwendung erst bestätigen, wenn der neue Test keine Aktionen im ursprünglichen Konto auslöst.
 
+Wende vor einem Modulwechsel zusätzlich `modul-regression` auf den Checkout der betreffenden Dinko-Version an. Leite einen Prüffall für die geänderte Rolle und einen für das weiterverwendete Verhalten ab.
+
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 
@@ -16,6 +18,9 @@ Nach dem Bauauftrag in separatem Branch arbeiten. Ausgangstests ausführen, neue
 - `dinko-umbau`
 - `gespraechslage`
 - `gespraechstraining`
+- `mcp-pruefung`
+- `modul-regression`
+- `sprachkosten`
 - `voice-architektur`
 - `werkzeugvertrag`
 <!-- repo-inventar:ende -->

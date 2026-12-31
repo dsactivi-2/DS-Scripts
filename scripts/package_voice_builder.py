@@ -16,7 +16,8 @@ PLUGIN = Path("plugins/ds-agent-builder")
 START = "<!-- repo-inventar:start -->"
 END = "<!-- repo-inventar:ende -->"
 GUIDES = {"voice-builder-profil.md", "ecc-im-voice-builder.md", "agent-wizard.md", "ADR-0002-voice-builder.md",
-          "n8n-rueckruf.md", "gespraechstraining.md", "wissenstest.md"}
+          "n8n-rueckruf.md", "gespraechstraining.md", "wissenstest.md",
+          "modulpruefung.md", "mcp-pruefung.md", "sprachkosten.md"}
 
 
 def portable_file(path):
@@ -24,7 +25,8 @@ def portable_file(path):
         name = path.relative_to(PLUGIN)
         if name.parts[0] == "skills":
             return Path(".agents") / name
-        if name.parts[0] in {"tools", "knowledge", "shell", "fixtures", "integrations", "oberflaeche"} or name == Path("AGENTS.md"):
+        if (name.parts[0] in {"tools", "knowledge", "shell", "fixtures", "integrations", "oberflaeche", "decisions"}
+                or name.as_posix() in {"AGENTS.md", "CLAUDE.md", "ISSUES.md"}):
             return name
     if path.parts[:2] == ("automation", "voice_template") or str(path) in (
             "automation/agent_wizard.py", "automation/profile_import.py", "automation/wizard_common.py"):
@@ -39,6 +41,9 @@ def package(resources_only=False):
     folder = "Codex-Voice-Agent-Builder-" + manifest["version"]
     manifest["skills"] = "./.agents/skills/"
     payload = {".codex-plugin/plugin.json": (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()}
+    claude = json.loads((REPO / PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    claude["skills"] = manifest["skills"]
+    payload[".claude-plugin/plugin.json"] = (json.dumps(claude, ensure_ascii=False, indent=2) + "\n").encode()
     market = {"name": "ds-voice-builder-local", "interface": {"displayName": "Codex Voice Agent Builder"},
               "plugins": [{"name": manifest["name"], "source": {"source": "local", "path": "./"},
                            "category": "Developer Tools", "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}}]}
@@ -54,7 +59,7 @@ def package(resources_only=False):
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"Kein regulärer Paketinhalt: {source}")
         data = path.read_bytes()
-        if dest.name in {"AGENTS.md", "SKILL.md"}:
+        if dest.name in {"AGENTS.md", "CLAUDE.md", "SKILL.md"}:
             before, marker, rest = data.decode().partition(START)
             if marker:
                 if END not in rest:
@@ -63,7 +68,8 @@ def package(resources_only=False):
         payload[dest.as_posix()] = data
     required = {"automation/voice_template/modules.json", "automation/profile_import.py", "automation/agent_wizard.py"}
     if not resources_only:
-        required.update({"AGENTS.md", "README.md", "tools/voice_builder.py", "shell/voice-builder.sh",
+        required.update({"AGENTS.md", "CLAUDE.md", "ISSUES.md", "README.md", "tools/voice_builder.py", "shell/voice-builder.sh",
+                         "decisions/ADR-0003-ecc-builder-skills.md", "knowledge/ecc-vergleich.json",
                          ".agents/skills/werkzeugvertrag/references/ECC-LICENSE"})
     if required - payload.keys():
         raise ValueError(f"Unvollständiges Profil im Git-Index: {sorted(required - payload.keys())}")
