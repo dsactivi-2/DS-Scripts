@@ -1,5 +1,15 @@
 # Downloadpakete
 
+## Aktueller Prüfstand
+
+- [DS-Scripts-c54058098572.zip](DS-Scripts-c54058098572.zip)
+- [my_workflows-6382a06a4699.zip](my_workflows-6382a06a4699.zip)
+- [voice-hormones-und-berater-f29234dbfefe.zip](voice-hormones-und-berater-f29234dbfefe.zip)
+
+Das Hormonpaket enthält das Runtime-Wheel sowie die Plugin- und Skill-Archive für die Entwicklung. Die beiden Quellarchive enthalten die Korrekturen aus Graphify-Review 2.
+
+## Frühere Stände
+
 | Paket | Inhalt | Git-Quelle |
 | --- | --- | --- |
 | [DS-Scripts-v1.zip](DS-Scripts-v1.zip) | Wizard-Menü, GitHub- und LiveKit-Wizards, Agentenvorlage, Tests und Anleitungen | [ff49d213099376abd5f0335f82f48c89b5bcdd90](https://github.com/dsactivi-2/DS-Scripts/tree/ff49d213099376abd5f0335f82f48c89b5bcdd90) |
