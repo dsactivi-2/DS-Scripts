@@ -2,19 +2,21 @@
 
 ## Aktueller Prüfstand
 
-- [DS-Scripts-778f9c4a9157.zip](DS-Scripts-778f9c4a9157.zip) · Wizards 1.3.1, DevOps 1.0.3 und Engineering 1.1.3 aus [Commit 778f9c4a9157](https://github.com/dsactivi-2/DS-Scripts/commit/778f9c4a91571385e55afe95c41654593ab901ed)
+- [DS-Scripts-acae406c3d36.zip](DS-Scripts-acae406c3d36.zip) · Wizards 1.3.2, DevOps 1.0.4 und Engineering 1.1.4 aus [Commit acae406c3d36](https://github.com/dsactivi-2/DS-Scripts/commit/acae406c3d369e5db8ea9c5a05385a0395357ee6)
 - [my_workflows-6382a06a4699.zip](my_workflows-6382a06a4699.zip)
 - [voice-hormones-und-berater-f29234dbfefe.zip](voice-hormones-und-berater-f29234dbfefe.zip)
 
-Das Hormonpaket enthält das Runtime-Wheel sowie die Plugin- und Skill-Archive für die Entwicklung. Das DS-Scripts-Archiv enthält die korrigierte Python-3.13-Sprachvorlage und die Korrekturen aus der Prüfung von PR #5.
+Das Hormonpaket enthält das Runtime-Wheel sowie die Plugin- und Skill-Archive für die Entwicklung. Das DS-Scripts-Archiv enthält die Python-3.13-Sprachvorlage, die geprüften Cluster- und fail2ban-Werkzeuge sowie die überarbeiteten Plugin- und Vorlagenprüfungen.
 
 Du kannst die DS-Scripts-ZIP aus einem Git-Checkout bytegleich reproduzieren.
 
 ```bash
-git archive --format=zip --prefix=DS-Scripts/ --output=DS-Scripts-778f9c4a9157.zip 778f9c4a91571385e55afe95c41654593ab901ed -- . ':(exclude)downloads'
+git archive --format=zip --prefix=DS-Scripts/ --output=DS-Scripts-acae406c3d36.zip acae406c3d369e5db8ea9c5a05385a0395357ee6 -- . ':(exclude)downloads'
 ```
 
 ## Frühere Stände
+
+- [DS-Scripts-778f9c4a9157.zip](DS-Scripts-778f9c4a9157.zip) · Wizards 1.3.1, DevOps 1.0.3 und Engineering 1.1.3 aus [Commit 778f9c4a9157](https://github.com/dsactivi-2/DS-Scripts/commit/778f9c4a91571385e55afe95c41654593ab901ed)
 
 - [DS-Scripts-c54058098572.zip](DS-Scripts-c54058098572.zip) · vorheriger geprüfter DS-Scripts-Quellstand
 
