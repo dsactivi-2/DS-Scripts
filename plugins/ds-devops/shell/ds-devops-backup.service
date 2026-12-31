@@ -1,0 +1,12 @@
+[Unit]
+Description=DS DevOps Datensicherung
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/ds-devops/backup.env
+ExecStart=/bin/bash /usr/local/lib/ds-devops/backup.sh
+UMask=0077
+PrivateTmp=yes
+NoNewPrivileges=yes

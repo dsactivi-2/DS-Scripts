@@ -1,0 +1,20 @@
+{
+  "name": "ds-wizards-catalog",
+  "owner": {
+    "name": "dsactivi-2"
+  },
+  "plugins": [
+    {
+      "name": "ds-devops",
+      "source": "./plugins/ds-devops"
+    },
+    {
+      "name": "ds-engineering",
+      "source": "./plugins/ds-engineering"
+    },
+    {
+      "name": "ds-wizards",
+      "source": "./plugins/ds-wizards"
+    }
+  ]
+}

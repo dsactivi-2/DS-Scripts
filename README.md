@@ -37,4 +37,71 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 
 ## Downloads und Übergabe
 
-[ZIP-Pakete und Prüfsummen](https://github.com/dsactivi-2/DS-Scripts/tree/main/downloads) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)
+[ZIP-Pakete und Prüfsummen dieses Stands](downloads/README.md) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)
+
+## Lokale Prüfwerkzeuge
+
+| Werkzeug | Anleitung |
+|---|---|
+| LiveKit-Kompatibilität | [Plugin und Shell-Befehle](docs/projektpruefung.md) |
+| Inventarabgleich | [Anleitung](docs/sync-repo.md) |
+| Engineering-Agent und CLI | [Einstieg und Installation](docs/engineering-agent.md) |
+| CI-Validator | [Workflow- und Skriptprüfung](docs/validate-automation.md) |
+| Projektplanung mit Init und Update | [Planungsassistent](docs/projektplanung.md) |
+
+| DevOps-Agent und Betriebswerkzeuge | [Einrichtung und Bedienung](docs/devops-agent.md) |
+| Clusterkonfiguration und Knotenrolle | [Clusterprüfung](docs/cluster-config.md) |
+
+<!-- repo-inventar:start -->
+## Inventar aus Git
+
+- `.github/workflows/inventory.yml`
+- `.github/workflows/project-verification.yml`
+- `automation/agent_wizard.py`
+- `automation/repo_wizard.py`
+- `automation/voice_template/Dockerfile`
+- `automation/voice_template/agent.py`
+- `automation/voice_template/requirements.txt`
+- `automation/wizard.py`
+- `automation/wizard_common.py`
+- `plugins/ds-devops/.claude-plugin/plugin.json`
+- `plugins/ds-devops/.codex-plugin/plugin.json`
+- `plugins/ds-devops/agents/devops.md`
+- `plugins/ds-devops/knowledge/betrieb.md`
+- `plugins/ds-devops/knowledge/cluster.md`
+- `plugins/ds-devops/shell/backup.sh`
+- `plugins/ds-devops/shell/cluster.sh`
+- `plugins/ds-devops/shell/schedule.sh`
+- `plugins/ds-devops/shell/snapshot.sh`
+- `plugins/ds-devops/skills/devops-backup/SKILL.md`
+- `plugins/ds-devops/skills/devops-cluster/SKILL.md`
+- `plugins/ds-devops/skills/devops-host/SKILL.md`
+- `plugins/ds-devops/tools/cluster_config.py`
+- `plugins/ds-devops/tools/host.py`
+- `plugins/ds-engineering/.claude-plugin/plugin.json`
+- `plugins/ds-engineering/.codex-plugin/plugin.json`
+- `plugins/ds-engineering/agents/engineering.md`
+- `plugins/ds-engineering/knowledge/betrieb.md`
+- `plugins/ds-engineering/skills/engineering-development/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init-update/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-plugin/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-server/SKILL.md`
+- `plugins/ds-engineering/tools/engineering.py`
+- `plugins/ds-engineering/tools/project_plan.py`
+- `plugins/ds-wizards/.claude-plugin/plugin.json`
+- `plugins/ds-wizards/.codex-plugin/plugin.json`
+- `plugins/ds-wizards/scripts/check.sh`
+- `plugins/ds-wizards/skills/ds-wizards/SKILL.md`
+- `scripts/requirements.txt`
+- `scripts/sync_repo.py`
+- `scripts/validate_automation.py`
+- `tests/test_devops.py`
+- `tests/test_engineering_tools.py`
+- `tests/test_inventory.py`
+- `tests/test_livekit_runtime.py`
+- `tests/test_project_plan.py`
+- `tests/test_wizards.py`
+- `tests/test_workflow_selection.py`
+- `userscripts/github-oc-autocomplete.user.js`
+<!-- repo-inventar:ende -->

@@ -1,0 +1,63 @@
+---
+name: engineering-plugin
+description: Use when building or upgrading Codex and Claude plugins, agent instructions, skills, manifests, and local plugin catalogs.
+---
+
+1. Erstelle im Plugin-Verzeichnis die JSON-Objekte `.codex-plugin/plugin.json` und `.claude-plugin/plugin.json`. Gib `name`, `description` und `version` in beiden Dateien als übereinstimmende, nicht leere Texte an. Für den Namen sind Kleinbuchstaben, Ziffern und einzelne Bindestriche zwischen Namensteilen erlaubt. Projektregeln zur automatischen Synchronisierung beachten.
+2. Lege jeden Skill unter skills mit eigenem Verzeichnis und SKILL.md ab. Im Frontmatter entspricht name dem Verzeichnis. description nennt die auslösenden Aufgaben. Der Inhalt nennt Einstieg, benötigte Eingaben, Entscheidungsschritte und überprüfbares Ergebnis.
+3. Halte Agentenrolle, ausführbare Werkzeuge und Wissen in agents, tools und knowledge. Relative Verweise vom installierten Skill aus testen. Werkzeuge erhalten CLI-Hilfe und aussagekräftige Fehlercodes.
+4. Führe ../../tools/engineering.py mit dem Befehl `plugin` und dem zu prüfenden Plugin-Verzeichnis aus. Der Validator prüft die gemeinsamen Manifestfelder und die Skill-Struktur. Teste zusätzlich einen normalen Aufruf, einen Fehlerfall und die Entdeckung im jeweiligen Client. Prüfe den Diff des Katalogs und die Versionsänderung vor Veröffentlichung.
+
+<!-- repo-inventar:start -->
+## Inventar aus Git
+
+- `.github/workflows/inventory.yml`
+- `.github/workflows/project-verification.yml`
+- `automation/agent_wizard.py`
+- `automation/repo_wizard.py`
+- `automation/voice_template/Dockerfile`
+- `automation/voice_template/agent.py`
+- `automation/voice_template/requirements.txt`
+- `automation/wizard.py`
+- `automation/wizard_common.py`
+- `plugins/ds-devops/.claude-plugin/plugin.json`
+- `plugins/ds-devops/.codex-plugin/plugin.json`
+- `plugins/ds-devops/agents/devops.md`
+- `plugins/ds-devops/knowledge/betrieb.md`
+- `plugins/ds-devops/knowledge/cluster.md`
+- `plugins/ds-devops/shell/backup.sh`
+- `plugins/ds-devops/shell/cluster.sh`
+- `plugins/ds-devops/shell/schedule.sh`
+- `plugins/ds-devops/shell/snapshot.sh`
+- `plugins/ds-devops/skills/devops-backup/SKILL.md`
+- `plugins/ds-devops/skills/devops-cluster/SKILL.md`
+- `plugins/ds-devops/skills/devops-host/SKILL.md`
+- `plugins/ds-devops/tools/cluster_config.py`
+- `plugins/ds-devops/tools/host.py`
+- `plugins/ds-engineering/.claude-plugin/plugin.json`
+- `plugins/ds-engineering/.codex-plugin/plugin.json`
+- `plugins/ds-engineering/agents/engineering.md`
+- `plugins/ds-engineering/knowledge/betrieb.md`
+- `plugins/ds-engineering/skills/engineering-development/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-init-update/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-plugin/SKILL.md`
+- `plugins/ds-engineering/skills/engineering-server/SKILL.md`
+- `plugins/ds-engineering/tools/engineering.py`
+- `plugins/ds-engineering/tools/project_plan.py`
+- `plugins/ds-wizards/.claude-plugin/plugin.json`
+- `plugins/ds-wizards/.codex-plugin/plugin.json`
+- `plugins/ds-wizards/scripts/check.sh`
+- `plugins/ds-wizards/skills/ds-wizards/SKILL.md`
+- `scripts/requirements.txt`
+- `scripts/sync_repo.py`
+- `scripts/validate_automation.py`
+- `tests/test_devops.py`
+- `tests/test_engineering_tools.py`
+- `tests/test_inventory.py`
+- `tests/test_livekit_runtime.py`
+- `tests/test_project_plan.py`
+- `tests/test_wizards.py`
+- `tests/test_workflow_selection.py`
+- `userscripts/github-oc-autocomplete.user.js`
+<!-- repo-inventar:ende -->
