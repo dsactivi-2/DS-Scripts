@@ -37,4 +37,4 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 
 ## Downloads und Übergabe
 
-[ZIP-Pakete und Prüfsummen](https://github.com/dsactivi-2/DS-Scripts/tree/main/downloads) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)
+[ZIP-Pakete und Prüfsummen](downloads/README.md) · [Arbeitsprofil Codex Cloud_GH](profiles/Codex%20Cloud_GH/README.md) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)
