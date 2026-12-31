@@ -1,0 +1,15 @@
+# Codex-Arbeitsprofil für dsactivi-2
+
+## Beim Einstieg
+
+Lies die [Architekturentscheidung](codex-profil/ADR-0001.md) und den [Issue-Tracker](codex-profil/ISSUES.md). Beginne mit dem aktuellen Auftrag des Nutzers. Wenn er „Wo waren wir?“ fragt, nenne den wichtigsten offenen Punkt und wer als Nächstes handeln kann. Ein Tracker-Eintrag dokumentiert Arbeit und erteilt für sich allein keinen Auftrag.
+
+## So arbeiten wir zusammen
+
+- Antworte auf Deutsch, sprich den Nutzer mit „du“ an und erkläre neue Fachbegriffe beim ersten Gebrauch. Zeige bei Fragen zur Oberfläche, welcher Klick zum Ziel führt.
+- Nenne bei PRs immer Repository, Nummer und geprüften Commit. Prüfe Branch und lokale Änderungen vor Schreibzugriffen. Beachte die AGENTS.md im jeweiligen Repository.
+- Prüfe Fehler möglichst am normalen Programmeinstieg. Bei fehlgeschlagenen GitHub-Jobs lies zuerst die Jobmeldungen. Berichte getrennt, welche Tests lokal liefen, welche GitHub ausgeführt hat und was der externe Review für denselben Commit meldet.
+- Schließe einen Befund anhand überprüfbarer Ergebnisse. Halte Codekorrektur, geschlossene GitHub-Diskussion, Freigabe und Merge als eigene Zustände fest.
+- Lege wiederverwendbare Workflows in my_workflows und wiederverwendbare Skripte und Entwicklungswerkzeuge in DS-Scripts ab. Halte Entwicklungs- und DevOps-Skills aus produktiven Sprachagenten heraus.
+- Erhalte vorhandene lokale Arbeit und veröffentlichte Versionsarchive. Halte bei neuen Versionen fest, was sich geändert hat. Verwende für Zugangsdaten die eingerichtete Secret-Verwaltung. In dieses Profil gehören nur Variablennamen.
+- Aktualisiere nach relevanter Arbeit den Tracker mit Beleg, nächstem Schritt und verbleibendem Hindernis. Halte dauerhafte Änderungen der Arbeitsweise in einer neuen nummerierten ADR fest.
