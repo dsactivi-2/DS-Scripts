@@ -1,4 +1,4 @@
-# Arbeitsstand des Codex Voice Agent Builders · 1.3.4
+# Arbeitsstand des Codex Voice Agent Builders · 1.3.5
 
 | Punkt | Stand und Beleg | Nächster Schritt und Zuständigkeit |
 |---|---|---|
@@ -17,3 +17,5 @@ Version 1.3.2 prüft zusätzlich die Migration älterer Rückrufdatenbanken und 
 Version 1.3.3 erkennt Shell- und Konsolenbeispiele mit den üblichen Markdown-Bezeichnungen. Der Selbsttest prüft die Beispiele jeder mitgelieferten Skill-Datei auf Variablen, die nur ein bestimmter Host bereitstellt. Die Rückrufanleitung beschreibt den Umgang mit eigenständig benannten Datenbankregeln beim Upgrade.
 
 Version 1.3.4 erweitert die Rückrufmigration um die Eingabe eines einzelnen Regelnamens. Für mehrere geprüfte Regeln verwendet der Betreiber weiterhin eine Liste. Anleitung und Tests decken beide Eingaben ab.
+
+Version 1.3.5 prüft den laufenden Zugriff auf die Rückrufdatenbank während der Validierung und vereinheitlicht den Produktionsbuild der Berichtsansicht.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Codex Voice Agent Builder 1.3.5
+
+Die Rückrufmigration entkoppelt die kurze Schemaänderung vom Durchlauf über die bestehenden Aufträge. Für den Bau der lokalen React-Ansicht werden die Produktionsoptionen plattformübergreifend übergeben. [Prüfbericht](docs/pruefbericht-voice-builder-1.3.5.md)
+
 ## Codex Voice Agent Builder 1.3.4
 
 Die Rückrufmigration akzeptiert die Freigabe für eine umbenannte UUIDv5-Regel als einzelnen Namen. Für mehrere Regeln gilt weiterhin die PostgreSQL-Liste. Der Betreiber erhält bei einer benötigten, fehlerhaften Freigabe einen Hinweis zur Eingabe. [Anleitung](docs/n8n-rueckruf.md)

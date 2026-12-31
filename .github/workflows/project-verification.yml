@@ -40,6 +40,27 @@ jobs:
           name: source-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/source-${{ github.sha }}.*
           if-no-files-found: error
+  browser-windows:
+    name: Browseransicht unter Windows bauen
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Festgelegte Build-Abhängigkeiten installieren
+        working-directory: plugins/ds-agent-builder/oberflaeche
+        run: npm.cmd ci --ignore-scripts --no-audit --no-fund
+      - name: Produktionsbundle mit cmd.exe bauen
+        working-directory: plugins/ds-agent-builder/oberflaeche
+        run: npm.cmd run build
+      - name: Produktionsmodule prüfen
+        run: python -m unittest discover -s tests -p test_browser_build.py -v
+      - name: Ausgelieferte Datei vergleichen
+        run: git diff --exit-code -- plugins/ds-agent-builder/oberflaeche/ansicht.js
   container:
     name: Docker-Vorlage bauen
     runs-on: ubuntu-24.04

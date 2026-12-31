@@ -13,6 +13,8 @@ python -m pip install PyYAML==6.0.5 -r automation/voice_template/requirements.tx
 bash plugins/ds-wizards/scripts/check.sh
 ```
 
+Der GitHub-Job **Browseransicht unter Windows bauen** installiert die Frontend-Abhängigkeiten aus dem Lockfile, startet `npm run build` über `cmd.exe` und vergleicht die erzeugte Datei mit der Git-Version. Ein Test prüft die tatsächlich eingebundenen React-Module. Lokal läuft derselbe Test nach `npm ci --ignore-scripts` im Ordner `plugins/ds-agent-builder/oberflaeche` mit `python -m unittest discover -s tests -p test_browser_build.py -v` im Repository-Stamm.
+
 Erzeugte LiveKit-Agenten und Wizard-Funktionen prüfen. Ein Fehler beendet den Befehl mit dem Fehlercode und der Ausgabe des betroffenen Werkzeugs. Temporäre Testprojekte werden verworfen. Die Prüfung löst keinen Deploy aus.
 
 Die Prüfeingaben und erwarteten Ergebnisse der Korrekturen auf dem Wizard-Branch stehen im [Prüfbericht zu PR 5](pruefung-pr5.md).

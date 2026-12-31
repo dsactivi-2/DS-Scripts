@@ -32,12 +32,36 @@ async function receipt(db, operation, call, key, expected) {
 }
 
 async function catalog(db) {
-  const rules = await db.query(`SELECT conname, oid, pg_get_constraintdef(oid) AS definition,
+  const rules = await db.query(`SELECT conname, oid, convalidated, pg_get_constraintdef(oid) AS definition,
       obj_description(oid, 'pg_constraint') AS annotation FROM pg_constraint
       WHERE conrelid = 'voice_callback.requests'::regclass ORDER BY conname`);
   const tables = await db.query(`SELECT relname, xmin::text, relrowsecurity, relforcerowsecurity FROM pg_class
       WHERE oid IN ('voice_callback.requests'::regclass, 'voice_callback.call_leads'::regclass) ORDER BY relname`);
   return { rules: rules.rows, tables: tables.rows };
+}
+
+async function repairInvalidHistory(db) {
+  try {
+    await assert.rejects(db.exec(upgrade), {
+      code: '23514', message: /requests_request_id_check/, hint: /erneut/,
+    });
+  } finally {
+    await db.exec('ROLLBACK');
+  }
+  const partial = await catalog(db);
+  assert.ok(partial.tables.every(table => table.relforcerowsecurity));
+  assert.equal(partial.rules.find(rule => rule.conname === standardName).convalidated, false);
+  await db.exec(tenant);
+  const oldRow = "SELECT request_id, requested_at FROM voice_callback.requests WHERE call_id = 'call-alt'";
+  const { request_id, requested_at } = (await db.query(oldRow)).rows[0];
+  assert.equal(request_id, 'alte-fehlkennung');
+  await assert.rejects(db.exec(`INSERT INTO voice_callback.requests (tenant_id, call_id, lead_id, request_id)
+    VALUES ('praxis-a', 'call-neu', 'lead-17', 'neue-fehlkennung')`), { code: '23514' });
+  await db.exec('SET SESSION AUTHORIZATION postgres');
+  const repaired = randomUUID();
+  await db.query("UPDATE voice_callback.requests SET request_id=$1 WHERE call_id='call-alt'", [repaired]);
+  assert.deepEqual((await db.query(oldRow)).rows, [{ request_id: repaired, requested_at }]);
+  await db.exec(owner);
 }
 
 async function approve(db, names) {
@@ -76,11 +100,25 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
   await db.exec(`CREATE ROLE callback_owner LOGIN NOSUPERUSER NOBYPASSRLS;
     CREATE ROLE "praxis-a" LOGIN NOSUPERUSER NOBYPASSRLS;
     GRANT CREATE ON DATABASE postgres TO callback_owner;`);
+  // DDL-Ende liegt nach dem Scan und vor der Freigabe seiner Transaktionssperren.
+  await db.exec(`CREATE TABLE public.callback_ddl (validated boolean, modes text[]);
+    GRANT SELECT, INSERT, DELETE ON public.callback_ddl TO callback_owner;
+    CREATE FUNCTION public.callback_locks() RETURNS event_trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      INSERT INTO public.callback_ddl
+      SELECT c.convalidated, ARRAY(SELECT mode FROM pg_locks WHERE relation=c.conrelid AND pid=pg_backend_pid() AND granted)
+      FROM pg_constraint c JOIN pg_event_trigger_ddl_commands() d ON d.objid=c.conrelid AND d.classid='pg_class'::regclass
+      WHERE c.conrelid=to_regclass('voice_callback.requests') AND c.conname='requests_request_id_check';
+    END $$;
+    CREATE EVENT TRIGGER callback_locks ON ddl_command_end WHEN TAG IN ('ALTER TABLE')
+      EXECUTE FUNCTION public.callback_locks();`);
 
   const cases = [
     { name: 'Neuinstallation' },
-    { name: 'Ursprüngliche Regel', previous: 'ADD CONSTRAINT requests_request_id_check ' + legacy },
-    { name: 'Fehlende Regel bei gleichnamigen temporären Tabellen', previous: '', shadowTables: true },
+    { name: 'Ursprüngliche Regel', previous: 'ADD CONSTRAINT requests_request_id_check ' + legacy, checkLocks: true },
+    { name: 'Fehlende Regel bei gleichnamigen temporären Tabellen', previous: '', shadowTables: true, checkLocks: true },
+    { name: 'Ungültiger Bestandsauftrag und Wiederaufnahme nach Korrektur', previous: '', invalidHistory: true,
+      pending: [standardName] },
     { name: 'Umbenannte v5-Regel mit namentlicher Freigabe', previous: renamedLegacy,
       approvals: [legacyName], expected: [legacyName] },
     { name: 'Zwei umbenannte v5-Regeln mit getrennten Freigaben',
@@ -94,6 +132,10 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
     { name: 'Listenähnlicher Name als einzelnes Arrayelement', previous: `ADD CONSTRAINT "{Ruf,West}" ${legacy}`,
       approvals: [arrayLikeName], expected: [arrayLikeName] },
     { name: 'Eigene gleichwertige UUID-Regel', previous: namedCurrent, expected: [currentName], preserve: [currentName] },
+    { name: 'Vorhandene ungeprüfte v4/v5-Regel mit Kommentar', previous: namedCurrent.replace(';', ' NOT VALID;'),
+      expected: [currentName], pending: [currentName] },
+    { name: 'Freigegebene umbenannte v5-Regel mit ausstehender Bestandsprüfung',
+      previous: renamedLegacy.replace(';', ' NOT VALID;'), approvals: [legacyName], expected: [legacyName] },
     { name: 'Doppelte gleichwertige UUID-Regel', previous: `ADD CONSTRAINT ${standardName} ${current}, ${namedCurrent}`,
       expected: [standardName, currentName], preserve: [standardName, currentName] },
     { name: 'Ursprüngliche v5-Regel neben gleichwertiger Betreiberregel',
@@ -102,7 +144,8 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
     { name: 'Eigene UUID-Regel', previous: 'ADD CONSTRAINT eigene_uuid CHECK (length(request_id) = 36)', unknown: 'eigene_uuid' },
     { name: 'Belegter Standardname', previous: "ADD CONSTRAINT requests_request_id_check CHECK (lead_id <> '')", unknown: 'requests_request_id_check' },
   ];
-  for (const { name, previous, unknown, shadowTables, approvalSql, approvals = [], expected = [standardName], preserve = [] } of cases) {
+  for (const { name, previous, unknown, shadowTables, approvalSql, approvals = [], expected = [standardName],
+    preserve = [], pending = [], invalidHistory, checkLocks } of cases) {
     await t.test(name, async (scenario) => {
       await db.exec(owner);
       await approve(db, []);
@@ -120,6 +163,11 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
           ALTER TABLE voice_callback.requests NO FORCE ROW LEVEL SECURITY;
           ALTER TABLE voice_callback.requests DROP CONSTRAINT requests_request_id_check;`);
         if (previous) await db.exec('ALTER TABLE voice_callback.requests ' + previous);
+      }
+      if (invalidHistory) {
+        await db.exec(`INSERT INTO voice_callback.call_leads VALUES ('praxis-a', 'call-alt', 'lead-17');
+          INSERT INTO voice_callback.requests (tenant_id, call_id, lead_id, request_id)
+            VALUES ('praxis-a', 'call-alt', 'lead-17', 'alte-fehlkennung');`);
       }
       await db.exec(tenant);
       await receipt(db, 'request', 'call-bestand', v5, 'recorded');
@@ -153,9 +201,24 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
           } else {
             await rawApproval(db, '{irrelevant');
           }
+          if (invalidHistory) await repairInvalidHistory(db);
+          if (checkLocks) {
+            const old = await catalog(db);
+            await db.exec('BEGIN');
+            await assert.rejects(db.exec(upgrade), { code: '2D000' });
+            await db.exec('ROLLBACK');
+            assert.deepEqual(await catalog(db), old);
+            await db.exec('DELETE FROM public.callback_ddl');
+          }
           const before = await catalog(db);
           await db.exec(upgrade);
           const installed = await catalog(db);
+          if (checkLocks) {
+            const locks = (await db.query('SELECT validated, modes FROM public.callback_ddl')).rows;
+            assert.ok(locks.some(row => !row.validated && row.modes.includes('AccessExclusiveLock')));
+            assert.ok(locks.some(row => row.validated && row.modes.includes('ShareUpdateExclusiveLock') &&
+              !row.modes.includes('AccessExclusiveLock')));
+          }
           assert.ok(installed.tables.every(table => table.relrowsecurity && table.relforcerowsecurity));
           if (shadowTables) {
             const temp = await db.query(`SELECT relforcerowsecurity FROM pg_class
@@ -167,20 +230,28 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
           for (const rule of before.rules.filter(rule => approvals.includes(rule.conname))) {
             assert.equal(installed.rules.find(updated => updated.conname === rule.conname).annotation, rule.annotation);
           }
+          for (const name of pending) {
+            const original = before.rules.find(rule => rule.conname === name);
+            const checked = installed.rules.find(rule => rule.conname === name);
+            assert.equal(original.convalidated, false);
+            assert.equal(checked.oid, original.oid);
+            assert.equal(checked.annotation, original.annotation);
+          }
           await rawApproval(db, '{{unbenutzt');
           await db.exec(upgrade);
           assert.deepEqual(await catalog(db), installed);
         }
         assert.equal((await db.query("SELECT row_security_active('voice_callback.requests') AS active")).rows[0].active, true);
-        const checks = await db.query("SELECT conname FROM pg_constraint WHERE conrelid='voice_callback.requests'::regclass AND contype='c' ORDER BY conname");
+        const checks = await db.query("SELECT conname, convalidated FROM pg_constraint WHERE conrelid='voice_callback.requests'::regclass AND contype='c' ORDER BY conname");
         assert.deepEqual(checks.rows.map(row => row.conname).sort(), ['eigener_anruf', ...expected].sort());
+        assert.ok(checks.rows.every(row => row.convalidated));
         await db.exec(tenant);
         const v4 = randomUUID();
         await receipt(db, 'status', 'call-neu', v4, 'absent');
         await receipt(db, 'request', 'call-neu', v4, 'recorded');
         await receipt(db, 'request', 'call-neu', v4, 'recorded');
         await receipt(db, 'status', 'call-neu', v4, 'recorded');
-        assert.equal((await db.query('SELECT count(*)::int AS n FROM voice_callback.requests')).rows[0].n, 2);
+        assert.equal((await db.query('SELECT count(*)::int AS n FROM voice_callback.requests')).rows[0].n, invalidHistory ? 3 : 2);
       }
       await db.exec(tenant);
       await receipt(db, 'status', 'call-bestand', v5, 'recorded');

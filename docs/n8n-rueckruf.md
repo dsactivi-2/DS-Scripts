@@ -2,7 +2,7 @@
 
 Die Builder-Vorlage registriert das LiveKit-Sprachwerkzeug `request_callback` für genau einen Anruf. Nach ausdrücklicher Bestätigung trägt der n8n-Workflow einen Rückrufauftrag in die PostgreSQL-Tabelle `voice_callback.requests` ein. Dort sieht das zuständige Team den zugeordneten Lead, die Auftragskennung und den Eingangszeitpunkt. Einen Rückruf durchführen und seinen Abschluss vermerken kann das Team im anschließenden Arbeitsablauf.
 
-Der Codex Voice Agent Builder 1.3.4 verwendet Version 1 des Toolvertrags. Zum n8n-Workflow `n8n-rueckruf.json` gehören das PostgreSQL-Schema `n8n-rueckruf.sql` und die Aktualisierung `n8n-rueckruf-upgrade.sql` für bestehende Installationen. Im entpackten Builder liegen diese Dateien unter `integrations/`, im DS-Scripts-Checkout unter `plugins/ds-agent-builder/integrations/`.
+Der Codex Voice Agent Builder 1.3.5 verwendet Version 1 des Toolvertrags. Zum n8n-Workflow `n8n-rueckruf.json` gehören das PostgreSQL-Schema `n8n-rueckruf.sql` und die Aktualisierung `n8n-rueckruf-upgrade.sql` für bestehende Installationen. Im entpackten Builder liegen diese Dateien unter `integrations/`, im DS-Scripts-Checkout unter `plugins/ds-agent-builder/integrations/`.
 
 ## Verhalten im Gespräch
 
@@ -61,10 +61,14 @@ Die Workflow-Anmeldung darf Zuordnungen lesen und Rückrufaufträge eintragen. E
 ## Bestehende Installation aus 1.2.0 oder 1.3.0 aktualisieren
 
 1. Richte zuerst die mandantengebundene Backend-Rolle und ihre Eintragsregel aus Schritt 3 ein. Verwende diese Anmeldung für neue Zuordnungen. Plane für einen vorhandenen Aufbewahrungsprozess auch dessen mandantengebundene Lese- und Löschregeln ein, falls er bislang als Eigentümer arbeitet.
-2. Führe `n8n-rueckruf-upgrade.sql` als Tabelleneigentümer aus. Es ergänzt eine fehlende Formatprüfung und erweitert die ursprüngliche UUIDv5-Regel `requests_request_id_check` auf UUIDv4 und UUIDv5. Bereits passende Regeln behalten ihren Namen und ihre Kommentare, auch wenn dieselbe Prüfung unter mehreren Namen vorkommt. Vorhandene Zuordnungen und Rückrufaufträge bleiben verwendbar.
+2. Führe als Tabelleneigentümer `psql -X -v ON_ERROR_STOP=1 -f n8n-rueckruf-upgrade.sql` im Ordner der SQL-Datei aus. Das Skript benötigt eine eigene Ausführung mit Autocommit, damit es seine Sperren vor der Bestandsprüfung freigeben kann. Es ergänzt eine fehlende Formatprüfung und erweitert die ursprüngliche UUIDv5-Regel `requests_request_id_check` auf UUIDv4 und UUIDv5. Bereits passende Regeln behalten Namen und Kommentare, auch wenn dieselbe Prüfung unter mehreren Namen vorkommt.
 3. Übernimm aus `n8n-rueckruf.json` die aktualisierte Abfrage in **Rückruf eintragen → Query** und **Auftragsstand lesen → Query**. Veröffentliche den konfigurierten Workflow. Danach kann ein Aufrufer eine UUIDv4 für Status und Eintragung verwenden.
 
-Die anfängliche Tabellensperre `SHARE UPDATE EXCLUSIVE` hält weitere Upgrades und konkurrierende Schemaänderungen während der Regelprüfung zurück. Gewöhnliche Lese- und Schreibzugriffe sind mit dieser Sperre vereinbar. Benötigt das Upgrade ein `ALTER TABLE`, fordert PostgreSQL dafür die stärkere Sperre an. [PostgreSQL-Sperrmodi](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-TABLES)
+Im ersten Schritt prüft das Skript die vorhandenen Regeln. Zum Ändern der Zeilenregeln oder der UUID-Regel benötigt es kurz `ACCESS EXCLUSIVE`. Diese Tabellensperre kann auf laufende Transaktionen warten und hält Lese- und Schreibzugriffe während der Änderung zurück. Das Skript legt neue UUID-Regeln mit `NOT VALID` an. Mit dem Commit schützt die Regel neue und geänderte Zeilen. Die bestehenden Daten prüft PostgreSQL anschließend in einer eigenen Transaktion mit `VALIDATE CONSTRAINT`. Während dieses Scans erlaubt die Sperre `SHARE UPDATE EXCLUSIVE` gewöhnliche Lese- und Schreibzugriffe. Weitere Upgrades und konkurrierende Schemaänderungen warten. [PostgreSQL-Sperrmodi](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-TABLES)
+
+Eine äußere Transaktion, etwa bei `psql --single-transaction` oder einem Migrationstool mit automatischem `BEGIN`, verhindert den benötigten Commit. PostgreSQL meldet dafür `2D000`. Rolle die äußere Transaktion mit `ROLLBACK` zurück. Die bisherigen Daten und Regeln bleiben erhalten. Wiederhole den Aufruf in einer eigenen Autocommit-Verbindung wie in Schritt 2.
+
+Wird die Bestandsprüfung unterbrochen oder enthält eine alte Zeile eine unzulässige Kennung, bleiben die Zeilenregeln und die neue UUID-Regel aktiv. Die Bestandsprüfung bleibt offen. PostgreSQL meldet bei einem Datenfehler den Regelnamen und den Fehlercode `23514`. Prüfe die Kennung mit dem zuständigen Team, bevor du einen bestehenden Rückruf korrigierst. Führe anschließend denselben Upgrade-Befehl erneut aus. Er prüft den Bestand für die offene Regel von vorn, erhält deren Kommentar und überspringt fertige Regeln.
 
 Bei einer anders benannten UUIDv5-Regel zeigt das Upgrade Namen und Definition an. Prüfe, ob du diese Regel auf UUIDv4 erweitern möchtest. Für einen einzelnen Namen kannst du die exakte Bezeichnung in der Sitzung setzen. Dieses Beispiel läuft im Ordner der SQL-Datei mit der eingerichteten Testverbindung.
 
@@ -82,7 +86,7 @@ psql -X -v ON_ERROR_STOP=1 \
   -f n8n-rueckruf-upgrade.sql
 ```
 
-Bei Einzelnamen zählen Großschreibung, Leerzeichen und Kommas zum Namen. Ein leerer Wert oder ein leeres Array gibt keine Regel frei. Jede Listenposition muss einen Namen enthalten. Das Upgrade wertet die Einstellung erst bei einer anders benannten ursprünglichen UUIDv5-Regel aus. Ein ungültiges Listenformat führt dann zu einer Diagnose mit Beispiel und setzt die gesamte Transaktion zurück. Die freigegebenen Regeln behalten Namen und Kommentare. Bei einer anderen Prüfung auf `request_id` oder einem anderweitig belegten Standardnamen meldet PostgreSQL deren Definition. Gleiche diese Betreiberregel vor einer angepassten Migration mit den benötigten UUID-Formaten ab.
+Bei Einzelnamen zählen Großschreibung, Leerzeichen und Kommas zum Namen. Ein leerer Wert oder ein leeres Array gibt keine Regel frei. Jede Listenposition muss einen Namen enthalten. Das Upgrade wertet die Einstellung erst bei einer anders benannten ursprünglichen UUIDv5-Regel aus. Fehlt die benötigte Freigabe oder ist ihr Format ungültig, meldet das Skript ein Beispiel und nimmt alle Änderungen des ersten Schritts zurück. Die freigegebenen Regeln behalten Namen und Kommentare. Bei einer anderen Prüfung auf `request_id` oder einem anderweitig belegten Standardnamen meldet PostgreSQL deren Definition. Gleiche diese Betreiberregel vor einer angepassten Migration mit den benötigten UUID-Formaten ab.
 
 Prüfe die wirksamen Zeilenregeln als gewöhnlicher Tabelleneigentümer. Beide Spalten müssen nach dem Upgrade `true` ergeben.
 

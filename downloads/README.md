@@ -2,6 +2,8 @@
 
 ## Codex Voice Agent Builder
 
+[Codex-Voice-Agent-Builder-1.3.5.zip](Codex-Voice-Agent-Builder-1.3.5.zip) aktualisiert die Prüfung bestehender Rückrufdaten und den Build der lokalen Berichtsansicht. [Start auf dem Mac](../docs/voice-builder-profil.md) · [Prüfbericht 1.3.5](../docs/pruefbericht-voice-builder-1.3.5.md)
+
 [Codex-Voice-Agent-Builder-1.3.4.zip](Codex-Voice-Agent-Builder-1.3.4.zip) unterstützt einzelne Namen und Listen für die Freigabe von Datenbankregeln beim Upgrade. [Start auf dem Mac](../docs/voice-builder-profil.md) · [Prüfbericht 1.3.4](../docs/pruefbericht-voice-builder-1.3.4.md)
 
 [Codex-Voice-Agent-Builder-1.3.3.zip](Codex-Voice-Agent-Builder-1.3.3.zip) enthält den aktualisierten Skill-Selbsttest und die Migration für bestehende Rückrufdatenbanken. [Start auf dem Mac](../docs/voice-builder-profil.md) · [Prüfbericht 1.3.3](../docs/pruefbericht-voice-builder-1.3.3.md)

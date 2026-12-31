@@ -89,6 +89,7 @@ Für Arbeiten am Voice Agent Builder zuerst die [Anleitung des Profils](plugins/
 - `scripts/sync_repo.py`
 - `scripts/validate_automation.py`
 - `tests/test_agent_builder.py`
+- `tests/test_browser_build.py`
 - `tests/test_builder_connectors.py`
 - `tests/test_builder_mcp_pruefung.py`
 - `tests/test_builder_modulpruefung.py`
