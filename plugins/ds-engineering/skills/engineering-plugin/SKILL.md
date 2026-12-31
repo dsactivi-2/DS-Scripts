@@ -3,7 +3,7 @@ name: engineering-plugin
 description: Use when building or upgrading Codex and Claude plugins, agent instructions, skills, manifests, and local plugin catalogs.
 ---
 
-1. Erstelle im Plugin-Verzeichnis ein Codex-Manifest unter .codex-plugin/plugin.json und ein Claude-Manifest unter .claude-plugin/plugin.json. Verwende denselben Namen, dieselbe Beschreibung und Version. Projektregeln zur automatischen Synchronisierung beachten.
+1. Erstelle im Plugin-Verzeichnis die JSON-Objekte `.codex-plugin/plugin.json` und `.claude-plugin/plugin.json`. Gib `name`, `description` und `version` in beiden Dateien als übereinstimmende, nicht leere Texte an. Für den Namen sind Kleinbuchstaben, Ziffern und einzelne Bindestriche zwischen Namensteilen erlaubt. Projektregeln zur automatischen Synchronisierung beachten.
 2. Lege jeden Skill unter skills mit eigenem Verzeichnis und SKILL.md ab. Im Frontmatter entspricht name dem Verzeichnis. description nennt die auslösenden Aufgaben. Der Inhalt nennt Einstieg, benötigte Eingaben, Entscheidungsschritte und überprüfbares Ergebnis.
 3. Halte Agentenrolle, ausführbare Werkzeuge und Wissen in agents, tools und knowledge. Relative Verweise vom installierten Skill aus testen. Werkzeuge erhalten CLI-Hilfe und aussagekräftige Fehlercodes.
 4. Führe ../../tools/engineering.py mit dem Befehl `plugin` und dem zu prüfenden Plugin-Verzeichnis aus. Der Validator prüft die gemeinsamen Manifestfelder und die Skill-Struktur. Teste zusätzlich einen normalen Aufruf, einen Fehlerfall und die Entdeckung im jeweiligen Client. Prüfe den Diff des Katalogs und die Versionsänderung vor Veröffentlichung.

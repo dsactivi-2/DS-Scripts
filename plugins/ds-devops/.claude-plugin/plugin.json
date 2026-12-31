@@ -1,5 +1,5 @@
 {
   "name": "ds-devops",
   "description": "Serverhärtung, Sicherung und Wiederherstellung sowie Kubernetes-Betrieb.",
-  "version": "1.0.4"
+  "version": "1.0.5"
 }

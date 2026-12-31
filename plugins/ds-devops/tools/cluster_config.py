@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -19,16 +20,21 @@ def trusted(path, *, directory=False, mode=None):
             raise ValueError(f"Konfiguration muss Modus {mode:04o} haben: {path}")
 
 
-def verified_binary(candidate, expected):
+def trusted_executable(candidate):
     if not candidate.is_absolute():
-        raise ValueError("K3s braucht einen absoluten Binärpfad.")
+        raise ValueError("Ein absoluter Binärpfad ist erforderlich.")
     trusted(candidate.parent, directory=True)
     if candidate.is_symlink() and candidate.lstat().st_uid != 0:
-        raise ValueError(f"K3s-Binärverweis muss root gehören: {candidate}")
+        raise ValueError(f"Binärverweis muss root gehören: {candidate}")
     binary = candidate.resolve(strict=True)
     trusted(binary)
     if not re.fullmatch(r"/[a-zA-Z0-9_./-]+", str(binary)) or not os.access(binary, os.X_OK):
-        raise ValueError(f"Ungeeignetes K3s-Binary: {binary}")
+        raise ValueError(f"Ungeeignete ausführbare Datei: {binary}")
+    return binary
+
+
+def verified_binary(candidate, expected):
+    binary = trusted_executable(candidate)
     output = subprocess.check_output([str(binary), "--version"], text=True)
     match = re.match(r"^k3s version ([^\s]+)(?:\s|$)", output)
     if not match:
@@ -75,7 +81,7 @@ def k3s_config(config, role, apply):
         if len(docs) != 1 or not isinstance(docs[0], dict):
             raise ValueError(f"K3s-Konfiguration muss eine YAML-Zuordnung enthalten: {path}")
         values = docs[0]
-        for key in ("cluster-init", "server", "token-file"):
+        for key in ("cluster-init", "server", "token-file", "token"):
             if key + "+" in values:
                 raise ValueError(f"K3s-Einzelwert {key} mit seinem vollständigen Wert angeben.")
             if key in values:
@@ -88,8 +94,11 @@ def k3s_config(config, role, apply):
             raise ValueError("Erste Control Plane braucht cluster-init: true.")
     elif init == "true":
         raise ValueError("Beitrittsknoten darf keinen Cluster initialisieren.")
-    elif not all(isinstance(options.get(k), str) and options[k].strip() for k in ("server", "token-file")):
-        raise ValueError("Serveradresse und token-file fehlen.")
+    else:
+        if not isinstance(options.get("server"), str) or not options["server"].strip():
+            raise ValueError("Serveradresse für den Beitritt fehlt.")
+        if not any(isinstance(options.get(k), str) and options[k].strip() for k in ("token-file", "token")):
+            raise ValueError("Beitritt braucht token-file oder token.")
 
 
 def kubeadm_config(config, role, apply):
@@ -106,7 +115,15 @@ def kubeadm_config(config, role, apply):
         control = joins[0].get("controlPlane") is not None
         if control != (role == "control"):
             raise ValueError("controlPlane muss zur Beitrittsrolle passen.")
-    subprocess.run(["kubeadm", "config", "validate", "--config", str(config)], check=True)
+    privileged = os.geteuid() == 0
+    search = "/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin:/sbin:/bin" if privileged else None
+    candidate = shutil.which("kubeadm", path=search)
+    if candidate is None:
+        raise ValueError("kubeadm-Binary fehlt.")
+    binary = trusted_executable(Path(candidate)) if privileged else Path(candidate).absolute()
+    # stdout ist dem geprüften Pfad für den nachfolgenden Aufruf durch die Shell vorbehalten.
+    subprocess.run([str(binary), "config", "validate", "--config", str(config)], stdout=sys.stderr, check=True)
+    return binary
 
 
 if __name__ == "__main__":
@@ -115,7 +132,13 @@ if __name__ == "__main__":
         if action == "binary":
             print(verified_binary(Path(path), args[0]))
         else:
-            validate = {"k3s": k3s_config, "kubeadm": kubeadm_config}[action]
-            validate(Path(path).absolute(), args[0], args[1] == "--apply")
+            config = Path(path).absolute()
+            role, apply = args[0], args[1] == "--apply"
+            if action == "kubeadm":
+                print(kubeadm_config(config, role, apply))
+            elif action == "k3s":
+                k3s_config(config, role, apply)
+            else:
+                raise ValueError("Unbekannte Clusterprüfung.")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Clusterprüfung fehlgeschlagen: {exc}")

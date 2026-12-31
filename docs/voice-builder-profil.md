@@ -1,4 +1,4 @@
-# Codex Voice Agent Builder · 1.3.2
+# Codex Voice Agent Builder · 1.3.3
 
 Öffne dieses Profil, wenn du einen Sprachagenten planen, eine Vorlage umbauen oder Gesprächsqualität vergleichen möchtest. Codex übernimmt die Rolle des Builders. Der Ordner enthält seine Instruktionen, neun Skills, ausführbare Werkzeuge, die modularen Vorlagen und eine lokale React-Ansicht.
 
@@ -16,6 +16,22 @@ Bei der ersten Anmeldung führe `codex login` aus. Wenn Codex nach dem Projektve
 > Nutze den Skill agent-builder. Führe mit mir das Bauinterview für eine Hotelrezeption. Frag, was beim Unterbrechen passieren soll und wie wir freie Zimmer prüfen würden. Zeige mir am Ende den Bauplan. Heute möchte ich nur den Builder testen.
 
 Der erste Befehl prüft die mitgelieferten Dateien und einen echten Aufruf des lokalen Planers. Der zweite öffnet Codex im Profilordner, auch wenn du das Skript von einem anderen Arbeitsordner aufrufst. Die Datei `AGENTS.md` bestimmt seine Rolle. Unter `.agents/skills/` liegen seine neun Fähigkeiten. Beende die Sitzung mit `/exit`. Mehrere Versionen lassen sich in getrennten Ordnern behalten.
+
+### Kurzname im Mac-Terminal
+
+Wenn du den Builder unter `~/AI Agent runs/CodexAgents/` entpackt hast, trage die folgende Zeile in deine zsh-Startdatei `${ZDOTDIR:-$HOME}/.zshrc` ein. Ersetze dort einen vorhandenen Eintrag für `voice-builder`, wenn du auf diese Version umsteigen möchtest.
+
+```zsh
+alias voice-builder='bash "$HOME/AI Agent runs/CodexAgents/Codex-Voice-Agent-Builder-1.3.3/shell/voice-builder.sh" start'
+```
+
+Übernimm den Eintrag im bereits geöffneten Terminal und starte den Builder. `type voice-builder` zeigt dir zur Kontrolle den hinterlegten Befehl.
+
+```zsh
+source "${ZDOTDIR:-$HOME}/.zshrc"
+type voice-builder
+voice-builder
+```
 
 ## Wo du was findest
 
@@ -89,7 +105,7 @@ bash shell/voice-builder.sh training vorbereiten fixtures/gespraechstraining/spr
 
 ## Mit deinem Arbeitsprofil Codex Cloud_GH verwenden
 
-Entpacke die ZIP neben der `AGENTS.md` deines Cloud-Workspace. Im Builder-Ordner liegen seine eigene `AGENTS.md`, die Anleitung für Claude, die Entscheidung zur ECC-Auswahl und der Issue-Tracker. Dein GitHub-Arbeitsprofil kann auf `Codex-Voice-Agent-Builder-1.3.2/AGENTS.md` verweisen. So lässt sich dieselbe Profilversion auf einem weiteren Computer starten. Auf diesem Cloud-PC ist der Einstieg `/workspace/Codex-Voice-Agent-Builder-1.3.2`. Für eine frühere Version verwendest du deren eigenen Ordner.
+Entpacke die ZIP neben der `AGENTS.md` deines Cloud-Workspace. Im Builder-Ordner liegen seine eigene `AGENTS.md`, die Anleitung für Claude, die Entscheidung zur ECC-Auswahl und der Issue-Tracker. Dein GitHub-Arbeitsprofil kann auf `Codex-Voice-Agent-Builder-1.3.3/AGENTS.md` verweisen. So lässt sich dieselbe Profilversion auf einem weiteren Computer starten. Auf diesem Cloud-PC ist der Einstieg `/workspace/Codex-Voice-Agent-Builder-1.3.3`. Für eine frühere Version verwendest du deren eigenen Ordner.
 
 ## Optional als Plugin in weiteren Codex-Projekten
 

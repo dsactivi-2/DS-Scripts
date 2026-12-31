@@ -12,6 +12,14 @@ const queries = JSON.parse(read('n8n-rueckruf.json')).nodes
   .filter(node => node.type === 'n8n-nodes-base.postgres').map(node => node.parameters.query);
 const v5 = '56a39869-e9e6-561a-a545-99817b3d4090'; // Worker-Kennung für praxis-a und call-bestand.
 const legacy = "CHECK (regexp_like(request_id, '^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'))";
+const current = legacy.replace('-5[0-9a-f]', '-[45][0-9a-f]');
+const standardName = 'requests_request_id_check';
+const legacyName = 'Alte UUID-Regel';
+const currentName = 'betreiber_uuid';
+const renamedLegacy = `ADD CONSTRAINT "Alte UUID-Regel" ${legacy};
+  COMMENT ON CONSTRAINT "Alte UUID-Regel" ON voice_callback.requests IS 'Betreiberkommentar'`;
+const namedCurrent = `ADD CONSTRAINT betreiber_uuid ${current};
+  COMMENT ON CONSTRAINT betreiber_uuid ON voice_callback.requests IS 'Betreiberkommentar'`;
 const owner = 'RESET SESSION AUTHORIZATION; SET SESSION AUTHORIZATION callback_owner';
 const tenant = 'RESET SESSION AUTHORIZATION; SET SESSION AUTHORIZATION "praxis-a"';
 
@@ -19,6 +27,26 @@ async function receipt(db, operation, call, key, expected) {
   const params = [operation, 'praxis-a', call, 'lead-17', key];
   await db.query(queries[0], params);
   assert.deepEqual((await db.query(queries[1], params)).rows, [{ status: expected, request_id: key }]);
+}
+
+async function catalog(db) {
+  const rules = await db.query(`SELECT conname, oid, pg_get_constraintdef(oid) AS definition,
+      obj_description(oid, 'pg_constraint') AS annotation FROM pg_constraint
+      WHERE conrelid = 'voice_callback.requests'::regclass ORDER BY conname`);
+  const tables = await db.query(`SELECT relname, xmin::text, relrowsecurity, relforcerowsecurity FROM pg_class
+      WHERE oid IN ('voice_callback.requests'::regclass, 'voice_callback.call_leads'::regclass) ORDER BY relname`);
+  return { rules: rules.rows, tables: tables.rows };
+}
+
+async function approve(db, names) {
+  await db.query("SELECT set_config('voice_callback.legacy_uuid_constraints', ($1::text[])::text, false)", [names]);
+}
+
+async function expectRollback(db, expectedMessage) {
+  const before = await catalog(db);
+  await assert.rejects(db.exec(upgrade), { message: expectedMessage });
+  await db.exec('ROLLBACK');
+  assert.deepEqual(await catalog(db), before);
 }
 
 test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) => {
@@ -31,14 +59,25 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
   const cases = [
     { name: 'Neuinstallation' },
     { name: 'Ursprüngliche Regel', previous: 'ADD CONSTRAINT requests_request_id_check ' + legacy },
-    { name: 'Fehlende Regel', previous: '' },
-    { name: 'Umbenannte Regel', previous: 'ADD CONSTRAINT "Alte UUID-Regel" ' + legacy },
+    { name: 'Fehlende Regel bei gleichnamigen temporären Tabellen', previous: '', shadowTables: true },
+    { name: 'Umbenannte v5-Regel mit namentlicher Freigabe', previous: renamedLegacy,
+      approvals: [legacyName], expected: [legacyName] },
+    { name: 'Zwei umbenannte v5-Regeln mit getrennten Freigaben',
+      previous: `ADD CONSTRAINT zweite_v5 ${legacy}, ${renamedLegacy}`,
+      approvals: [legacyName, 'zweite_v5'], expected: [legacyName, 'zweite_v5'] },
+    { name: 'Eigene gleichwertige UUID-Regel', previous: namedCurrent, expected: [currentName], preserve: [currentName] },
+    { name: 'Doppelte gleichwertige UUID-Regel', previous: `ADD CONSTRAINT ${standardName} ${current}, ${namedCurrent}`,
+      expected: [standardName, currentName], preserve: [standardName, currentName] },
+    { name: 'Ursprüngliche v5-Regel neben gleichwertiger Betreiberregel',
+      previous: `ADD CONSTRAINT ${standardName} ${legacy}, ${namedCurrent}`,
+      expected: [standardName, currentName], preserve: [currentName] },
     { name: 'Eigene UUID-Regel', previous: 'ADD CONSTRAINT eigene_uuid CHECK (length(request_id) = 36)', unknown: 'eigene_uuid' },
     { name: 'Belegter Standardname', previous: "ADD CONSTRAINT requests_request_id_check CHECK (lead_id <> '')", unknown: 'requests_request_id_check' },
   ];
-  for (const { name, previous, unknown } of cases) {
-    await t.test(name, async () => {
+  for (const { name, previous, unknown, shadowTables, approvals = [], expected = [standardName], preserve = [] } of cases) {
+    await t.test(name, async (scenario) => {
       await db.exec(owner);
+      await approve(db, []);
       await db.exec('DROP SCHEMA IF EXISTS voice_callback CASCADE');
       await db.exec(install);
       await db.exec(`CREATE POLICY test_assignments ON voice_callback.call_leads FOR INSERT TO callback_owner
@@ -49,7 +88,8 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
         GRANT INSERT (tenant_id, call_id, lead_id, request_id) ON voice_callback.requests TO "praxis-a";
         ALTER TABLE voice_callback.requests ADD CONSTRAINT eigener_anruf CHECK (call_id <> '');`);
       if (previous !== undefined) {
-        await db.exec(`ALTER TABLE voice_callback.requests NO FORCE ROW LEVEL SECURITY;
+        await db.exec(`ALTER TABLE voice_callback.call_leads NO FORCE ROW LEVEL SECURITY;
+          ALTER TABLE voice_callback.requests NO FORCE ROW LEVEL SECURITY;
           ALTER TABLE voice_callback.requests DROP CONSTRAINT requests_request_id_check;`);
         if (previous) await db.exec('ALTER TABLE voice_callback.requests ' + previous);
       }
@@ -58,24 +98,45 @@ test('Rückrufschema in PostgreSQL installieren und aktualisieren', async (t) =>
       const oldRow = "SELECT * FROM voice_callback.requests WHERE call_id = 'call-bestand'";
       const saved = (await db.query(oldRow)).rows;
       await db.exec(owner);
+      if (shadowTables) {
+        await db.exec('CREATE TEMP TABLE call_leads (note text); CREATE TEMP TABLE requests (note text)');
+        scenario.after(async () => {
+          await db.exec(owner);
+          await db.exec('DROP TABLE pg_temp.call_leads, pg_temp.requests');
+        });
+      }
       if (unknown) {
-        const constraints = "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='voice_callback.requests'::regclass ORDER BY conname";
-        const before = (await db.query(constraints)).rows;
-        await assert.rejects(db.exec(upgrade), { message: new RegExp(unknown) });
-        await db.exec('ROLLBACK');
-        assert.deepEqual((await db.query(constraints)).rows, before);
+        await approve(db, [unknown]);
+        await expectRollback(db, new RegExp(unknown));
         assert.equal((await db.query("SELECT row_security_active('voice_callback.requests') AS active")).rows[0].active, false);
       } else {
         if (previous !== undefined) {
+          if (approvals.length) {
+            await expectRollback(db, /benötigt eine Freigabe/);
+            await approve(db, ['anderer_name', ...approvals.slice(1)]);
+            await expectRollback(db, /benötigt eine Freigabe/);
+            await approve(db, approvals);
+          }
+          const before = await catalog(db);
           await db.exec(upgrade);
-          const id = "SELECT oid FROM pg_constraint WHERE conrelid='voice_callback.requests'::regclass AND conname='requests_request_id_check'";
-          const installed = (await db.query(id)).rows;
+          const installed = await catalog(db);
+          assert.ok(installed.tables.every(table => table.relrowsecurity && table.relforcerowsecurity));
+          if (shadowTables) {
+            const temp = await db.query(`SELECT relforcerowsecurity FROM pg_class
+              WHERE oid IN ('pg_temp.call_leads'::regclass, 'pg_temp.requests'::regclass)`);
+            assert.deepEqual(temp.rows.map(row => row.relforcerowsecurity), [false, false]);
+          }
+          assert.deepEqual(installed.rules.filter(rule => preserve.includes(rule.conname)),
+            before.rules.filter(rule => preserve.includes(rule.conname)));
+          for (const rule of before.rules.filter(rule => approvals.includes(rule.conname))) {
+            assert.equal(installed.rules.find(updated => updated.conname === rule.conname).annotation, rule.annotation);
+          }
           await db.exec(upgrade);
-          assert.deepEqual((await db.query(id)).rows, installed);
+          assert.deepEqual(await catalog(db), installed);
         }
         assert.equal((await db.query("SELECT row_security_active('voice_callback.requests') AS active")).rows[0].active, true);
         const checks = await db.query("SELECT conname FROM pg_constraint WHERE conrelid='voice_callback.requests'::regclass AND contype='c' ORDER BY conname");
-        assert.deepEqual(checks.rows.map(row => row.conname), ['eigener_anruf', 'requests_request_id_check']);
+        assert.deepEqual(checks.rows.map(row => row.conname).sort(), ['eigener_anruf', ...expected].sort());
         await db.exec(tenant);
         const v4 = randomUUID();
         await receipt(db, 'status', 'call-neu', v4, 'absent');

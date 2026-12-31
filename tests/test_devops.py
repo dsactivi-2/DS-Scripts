@@ -1,5 +1,6 @@
 from contextlib import closing
 import os
+import shutil
 from pathlib import Path
 import runpy
 import sqlite3
@@ -105,8 +106,13 @@ class Devops(unittest.TestCase):
             def preview(role, env):
                 if os.geteuid() == 0:
                     # Root-Shells nutzen Systempfade. Die native Testattrappe bleibt im Testverzeichnis.
-                    return subprocess.run([sys.executable, PLUGIN / "tools/cluster_config.py", "kubeadm",
-                                           config, role, "check"], capture_output=True, text=True, env=env)
+                    validate = runpy.run_path(str(PLUGIN / "tools/cluster_config.py"))["kubeadm_config"]
+                    with patch.object(os, "geteuid", return_value=1000), patch.dict(os.environ, env):
+                        try:
+                            validate(config, role, False)
+                        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                            return subprocess.CompletedProcess([], 1, "", str(exc))
+                    return subprocess.CompletedProcess([], 0, "", "")
                 return self.shell("cluster.sh", "kubeadm", role, config, env=env)
 
             api = "apiVersion: kubeadm.k8s.io/v1beta4\n"
@@ -132,6 +138,51 @@ class Devops(unittest.TestCase):
             result = preview("worker", dict(env, NATIVE_STATUS="1"))
             self.assertNotEqual(result.returncode, 0)
             self.assertTrue(calls.is_file())
+
+    def test_root_kubeadm_checks_the_canonical_executable(self):
+        validate = runpy.run_path(str(PLUGIN / "tools/cluster_config.py"))["kubeadm_config"]
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "join.yaml"
+            config.write_text("apiVersion: kubeadm.k8s.io/v1beta4\nkind: JoinConfiguration\n")
+            binary = Path(tmp) / "kubeadm"
+            binary.touch()
+            binary.chmod(0o755)
+            with (patch.object(os, "geteuid", return_value=0), patch.dict(os.environ, PATH=tmp),
+                  patch.object(shutil, "which", return_value=str(binary)) as lookup,
+                  patch.object(subprocess, "run") as execute):
+                with self.assertRaisesRegex(ValueError, "root gehören"):
+                    validate(config, "worker", False)
+                self.assertNotIn(tmp, lookup.call_args.kwargs["path"].split(os.pathsep))
+                execute.assert_not_called()
+                canonical = Path("/usr/bin/kubeadm")
+                with patch.dict(validate.__globals__, trusted_executable=Mock(return_value=canonical)):
+                    self.assertEqual(validate(config, "worker", False), canonical)
+                execute.assert_called_once_with([str(canonical), "config", "validate", "--config", str(config)],
+                                                stdout=sys.stderr, check=True)
+
+    def test_k3s_join_accepts_both_token_forms_without_printing_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "config.yaml"
+            layer = config.with_name("config.yaml.d") / "20-join.yaml"
+            layer.parent.mkdir()
+            marker = "BEISPIELWERT"
+            base = "server: https://cluster.example.invalid\n"
+            for role in ("control", "worker"):
+                for main, extra, valid in [
+                    (f"token: {marker}", "", True),
+                    ("", f"token: {marker}", True),
+                    ("token-file: /run/test-datei", "", True),
+                    (f"token: {marker}", "token-file: ''", True),
+                    ("token: ''", "token-file: /run/test-datei", True),
+                    (f"token: {marker}", "cluster-init: true", False),
+                    ("token: '   '", "", False),
+                ]:
+                    with self.subTest(role=role, main=main, extra=extra):
+                        config.write_text(base + main)
+                        layer.write_text(extra)
+                        run = self.shell("cluster.sh", "k3s", role, config)
+                        self.assertEqual(run.returncode == 0, valid, run.stderr)
+                        self.assertNotIn(marker, run.stdout + run.stderr)
 
     def test_firewall_validation(self):
         cmd = [sys.executable, PLUGIN / "tools/host.py", "--admin-net"]

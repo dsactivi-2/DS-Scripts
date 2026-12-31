@@ -325,11 +325,11 @@ class CallbackContract(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.queue.requests(), [("praxis-a", "call-3", "lead-17", key)])
 
     def test_schema_and_upgrade_force_row_security_on_both_tables(self):
-        for name in ("n8n-rueckruf.sql", "n8n-rueckruf-upgrade.sql"):
+        for name, schema in (("n8n-rueckruf.sql", ""), ("n8n-rueckruf-upgrade.sql", "voice_callback.")):
             ddl = (INTEGRATIONS / name).read_text(encoding="utf-8")
             for table in ("call_leads", "requests"):
                 with self.subTest(script=name, table=table):
-                    self.assertIn(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY;", ddl)
+                    self.assertIn(f"ALTER TABLE {schema}{table} FORCE ROW LEVEL SECURITY;", ddl)
 
     def test_n8n_workflow_is_inactive_and_explicitly_authenticated(self):
         self.assertFalse(WORKFLOW["active"])

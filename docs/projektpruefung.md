@@ -15,6 +15,8 @@ bash plugins/ds-wizards/scripts/check.sh
 
 Erzeugte LiveKit-Agenten und Wizard-Funktionen prüfen. Ein Fehler beendet den Befehl mit dem Fehlercode und der Ausgabe des betroffenen Werkzeugs. Temporäre Testprojekte werden verworfen. Die Prüfung löst keinen Deploy aus.
 
+Die Prüfeingaben und erwarteten Ergebnisse der Korrekturen auf dem Wizard-Branch stehen im [Prüfbericht zu PR 5](pruefung-pr5.md).
+
 ## Agenten
 
 Der Skill steht unter `plugins/ds-wizards/skills/ds-wizards/SKILL.md`. Codex- und Claude-Plugin-Manifeste liegen im selben Plugin-Verzeichnis. Für Claude Code lokal mit `claude --plugin-dir ./plugins/ds-wizards` starten. Für die direkte Ausführung des Shell-Befehls genügt der Checkout.

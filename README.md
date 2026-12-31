@@ -4,7 +4,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 
 ## Codex Voice Agent Builder
 
-[Profil herunterladen und im lokalen Codex starten](docs/voice-builder-profil.md) · [Versionierte ZIP](downloads/Codex-Voice-Agent-Builder-1.3.2.zip) · [Plugin mit Skills und Shell](plugins/ds-agent-builder) · [Gemeinsamer Prüfbericht](docs/pruefbericht-voice-builder-1.3.2.md)
+[Profil herunterladen und im lokalen Codex starten](docs/voice-builder-profil.md) · [Versionierte ZIP](downloads/Codex-Voice-Agent-Builder-1.3.3.zip) · [Plugin mit Skills und Shell](plugins/ds-agent-builder) · [Gemeinsamer Prüfbericht](docs/pruefbericht-voice-builder-1.3.3.md)
 
 | Werkzeug | Aufgabe | Anleitung |
 |---|---|---|

@@ -63,8 +63,11 @@ class BuilderMetadataTest(unittest.TestCase):
     def test_selftest_checks_indented_shell_fences(self):
         skill = self.profile / "skills/agent-builder/SKILL.md"
         original = skill.read_text(encoding="utf-8")
-        for marker, language, variable in (("```", "bash", "$CLAUDE_PLUGIN_ROOT"), ("~~~", "sh", "${ARGUMENTS}"),
-                                           ("````", "zsh", "$ARGUMENTS")):
+        for marker, language, variable in (
+                ("```", "bash", "$CLAUDE_PLUGIN_ROOT"), ("~~~", "sh", "${ARGUMENTS}"),
+                ("````", "zsh", "$ARGUMENTS"), ("```", "shell", "${CLAUDE_PLUGIN_ROOT}"),
+                ("~~~", "Console", "$ARGUMENTS"), ("```", "shell-session", "$CLAUDE_PLUGIN_ROOT"),
+                ("```", "shellscript", "$ARGUMENTS"), ("~~~", "BASH title=Beispiel", "${ARGUMENTS}")):
             with self.subTest(language=language):
                 skill.write_text(original + f'\n1. Prüfe die Ausgabe.\n\n   {marker}{language}\n'
                                  f'   echo "{variable}"\n   {marker}\n', encoding="utf-8")
@@ -73,7 +76,9 @@ class BuilderMetadataTest(unittest.TestCase):
                 self.assertIn("hostspezifische Variable voraus: agent-builder", result.stderr)
 
         skill.write_text(original + '\n   ````markdown\n   ```sh\n   echo "$ARGUMENTS"\n   ```\n   ````\n'
-                         '   ~~~bash\n   echo "$datei"\n   ~~~~\nText zu `$CLAUDE_PLUGIN_ROOT`.\n', encoding="utf-8")
+                         '   ~~~bash\n   echo "$datei"\n   ~~~~\nText zu `$CLAUDE_PLUGIN_ROOT`.\n'
+                         '```console\n$ echo "$datei"\n```\n```text\nDie Variable heißt $ARGUMENTS.\n```\n',
+                         encoding="utf-8")
         result = self.call("selftest")
         self.assertEqual(result.returncode, 0, result.stderr)
 

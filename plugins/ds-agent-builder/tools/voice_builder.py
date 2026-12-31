@@ -26,6 +26,10 @@ CHECKS = {
 }
 SKILLS = {"agent-builder", "dinko-umbau", "gespraechslage", "gespraechstraining", "voice-architektur",
           "werkzeugvertrag", *CHECKS}
+SHELL_FENCE_LANGUAGES = {
+    "ash", "bash", "command-line", "console", "csh", "dash", "fish", "ksh", "sh", "shell", "shell-script",
+    "shellscript", "tcsh", "terminal", "zsh",
+}
 CHANNELS = {
     "telefon": "Teste Telefon-Audio mit dem vorgesehenen Telefonanschluss, Unterbrechen und Auflegen.",
     "browser": "Teste Mikrofonfreigabe, Unterbrechen und Wiederverbinden im vorgesehenen Browser.",
@@ -117,8 +121,9 @@ def validate_shell_examples(body, name):
                 if marker.startswith("`") and "`" in info:
                     continue
                 fence = marker
-                language = info.split()
-                shell = bool(language and language[0] in {"bash", "sh", "zsh"})
+                label = info.split(maxsplit=1)
+                language = label[0].casefold().removesuffix("-session") if label else ""
+                shell = language in SHELL_FENCE_LANGUAGES
         elif match and match[1].startswith(fence) and not match[2].strip():
             fence = None
         elif shell and re.search(r"\$\{?(?:CLAUDE_\w+|ARGUMENTS)\b", line):
