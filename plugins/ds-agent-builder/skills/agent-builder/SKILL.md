@@ -15,6 +15,8 @@ Prüfe vor Abschluss mindestens eine fachlich richtige Antwort, fehlendes Wissen
 
 Lies die Builder-Anleitung in docs/agent-builder.md im DS-Scripts-Checkout. Wähle mit dem Nutzer eine Methode aus dem Rollenkatalog knowledge/rollen.json des Plugins. Das Werkzeug tools/builder.py erzeugt eine neue, eigenständige Codex-Profilversion oder vergleicht zwei Versionen. Frage nach den tatsächlich freigegebenen Quellen und Werkzeugen. Erzeuge Kundendateien nur auf ausdrücklichen Bauauftrag. Für einen reinen Probelauf nutze das temporäre Testverzeichnis der Tests. Bei Umbauten wähle den Skill dinko-umbau, für die Gesprächssteuerung gespraechslage.
 
+Bei Integrationsaufträgen zuerst mit builder.py connectors den Katalog lesen. Auswahl mit --connector bauen. Für setup den im Ziel-Checkout dokumentierten Aufruf und echte freigegebene Testzugänge verwenden. Check-Ergebnisse pro Dienst melden. Für produktive Aufrufe mit LiveKit den Interpreter der Connector-Umgebung benutzen. Weitere Anbieter anhand offizieller SDKs oder APIs integrieren und zuerst mit einer minimalen Testaktion prüfen.
+
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 
@@ -34,6 +36,7 @@ Lies die Builder-Anleitung in docs/agent-builder.md im DS-Scripts-Checkout. Wäh
 - `plugins/ds-agent-builder/skills/dinko-umbau/SKILL.md`
 - `plugins/ds-agent-builder/skills/gespraechslage/SKILL.md`
 - `plugins/ds-agent-builder/tools/builder.py`
+- `plugins/ds-agent-builder/tools/connectors.py`
 - `plugins/ds-devops/.claude-plugin/plugin.json`
 - `plugins/ds-devops/.codex-plugin/plugin.json`
 - `plugins/ds-devops/agents/devops.md`
@@ -66,6 +69,7 @@ Lies die Builder-Anleitung in docs/agent-builder.md im DS-Scripts-Checkout. Wäh
 - `scripts/sync_repo.py`
 - `scripts/validate_automation.py`
 - `tests/test_agent_builder.py`
+- `tests/test_builder_connectors.py`
 - `tests/test_devops.py`
 - `tests/test_engineering_tools.py`
 - `tests/test_inventory.py`

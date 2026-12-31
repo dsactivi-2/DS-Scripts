@@ -1,4 +1,4 @@
-# Codex Agent_Builder 1.0.0
+# Codex Agent_Builder 1.1.0
 
 Der Builder erstellt und vergleicht lokale Codex-Zielprofile. Weitere Skills führen durch LiveKit-Builds, die Gesprächssteuerung und den Umbau eines bestehenden Agenten. Das Repository enthält den Builder. Ein passender Zielagent entsteht erst durch einen Bauauftrag.
 
@@ -35,3 +35,21 @@ Für einen späteren Dinko-Umbau klone Dinko, voice-hormones und voice-hormones-
 [Paket, Profile und Adapter](https://github.com/dsactivi-2/voice-hormones/blob/f29234dbfefed66a1cfc71b4f6962caa5906f8e6/docs/ADAPTER.md)
 
 [Berater-Skill für Dosierung](https://github.com/dsactivi-2/voice-hormones-berater/blob/56c70ff0e1302cf618fca731dc5c3d42a4369aaa/skills/voice-hormones-dosierung/SKILL.md)
+
+## Connectoren auswählen und prüfen
+
+`python3 plugins/ds-agent-builder/tools/builder.py connectors` zeigt die verfügbaren Anbindungen und Variablennamen. Wähle beim Build jeden benötigten Dienst mit einem eigenen `--connector`. Das Profil erhält einen ausführbaren Adapter. Das optionale Feld `--tool` bleibt für Wünsche an weitere Anbieter verfügbar.
+
+Beispiel für den lokalen Funktionstest im DS-Agent-Builder-Checkout:
+
+```bash
+builder=plugins/ds-agent-builder/tools/builder.py
+profil=$(python3 "$builder" build --name Betriebsprobe --goal "Betriebszustand lesen" --role support --connector livekit --connector grafana --connector airtable --out ../betriebsprofile)
+python3 "$builder" setup "$profil" --venv ../connector-venv
+../connector-venv/bin/python "$profil/connectors.py" check
+../connector-venv/bin/python "$profil/connectors.py" read grafana
+```
+
+Für LiveKit die Projektadresse LIVEKIT_URL und LIVEKIT_API_KEY sowie LIVEKIT_API_SECRET im lokalen Secret-Manager hinterlegen und in die Sitzung einbinden. Der SDK-Aufruf listet aktive Räume. Für Grafana GRAFANA_URL und GRAFANA_TOKEN eines leseberechtigten Servicekontos bereitstellen. Die Suche liefert bis zu 20 sichtbare Dashboards. Für Airtable AIRTABLE_TOKEN mit data.records:read, Zugriff auf die gewünschte Base sowie AIRTABLE_BASE_ID und AIRTABLE_TABLE_ID bereitstellen. Der Aufruf liefert bis zu 20 Datensatz-IDs der gewählten Tabelle. Ein leerer, erfolgreicher Aufruf bedeutet, dass die Abfrage funktioniert hat und keine Einträge zurückkamen.
+
+Setup installiert bei ausgewähltem LiveKit das SDK in der separaten Umgebung und prüft alle ausgewählten Ziele einzeln. Bei reinen HTTP-Connectoren genügt Python. Für spätere Aufrufe den bei Setup ausgegebenen Interpreter nutzen. Jeder Fehler führt zu einem fehlgeschlagenen Gesamtstatus, weitere ausgewählte Dienste werden trotzdem geprüft. Credentials gehören ausschließlich in die Laufzeitumgebung. Zum Entfernen einer Anbindung ein neues Profil mit der reduzierten Auswahl bauen und gegebenenfalls die Berechtigung beim Anbieter widerrufen.

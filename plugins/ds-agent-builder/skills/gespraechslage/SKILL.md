@@ -28,6 +28,7 @@ Der vorhandene Wizard baut eine STT–LLM–TTS-Kaskade und unterstützt aus, ve
 - `plugins/ds-agent-builder/skills/dinko-umbau/SKILL.md`
 - `plugins/ds-agent-builder/skills/gespraechslage/SKILL.md`
 - `plugins/ds-agent-builder/tools/builder.py`
+- `plugins/ds-agent-builder/tools/connectors.py`
 - `plugins/ds-devops/.claude-plugin/plugin.json`
 - `plugins/ds-devops/.codex-plugin/plugin.json`
 - `plugins/ds-devops/agents/devops.md`
@@ -60,6 +61,7 @@ Der vorhandene Wizard baut eine STT–LLM–TTS-Kaskade und unterstützt aus, ve
 - `scripts/sync_repo.py`
 - `scripts/validate_automation.py`
 - `tests/test_agent_builder.py`
+- `tests/test_builder_connectors.py`
 - `tests/test_devops.py`
 - `tests/test_engineering_tools.py`
 - `tests/test_inventory.py`

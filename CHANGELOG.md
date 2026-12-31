@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Agent Builder 1.1.0 erzeugt prüfbare LiveKit-, Grafana- und Airtable-Leseconnectoren.
 - Codex Agent_Builder 1.0.0 mit Rollenwahl, versionierten lokalen Profilen und Skills für Dinko und Gesprächslagen.
 - Downloadpakete für Agenten-Hub, Workflowvorlagen und Wizards einschließlich Prüfstand und Übergabe.
 - Verwaltungsmenü für GitHub-Repositorys und modulare LiveKit-Agenten mit Login, Log, Vorschau, versionierten Builds und expliziter Veröffentlichung.
