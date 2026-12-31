@@ -1,6 +1,8 @@
 """LiveKit Cloud worker. Profile, knowledge and runtime are versioned together."""
 
 import json
+import logging
+import tomllib
 from pathlib import Path
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli
 from livekit.plugins import silero
@@ -35,14 +37,27 @@ def make_agent(p):
     role = p.get("gespraechsrolle", "aus")
     if role == "aus":
         return Agent(instructions=base)
-    from voice_hormones import install
     profiles = {"verkauf": "stepsales_de", "support": "support_de", "recruiting": "recruiting_de"}
+    if role not in ("individuell", *profiles):
+        logging.getLogger(__name__).warning("Unbekannte Gesprächsrolle. Gespräch startet mit dem Basisprofil.")
+        return Agent(instructions=base)
+    try:
+        from voice_hormones import HormoneProfile, install
+    except ImportError:
+        logging.getLogger(__name__).warning("Hormonpaket fehlt. Gespräch startet mit dem Basisprofil.")
+        return Agent(instructions=base)
     # Dieser Worker verwendet die STT/LLM/TTS-Kette, auch bei einem OpenAI-Modell.
     if role == "individuell":
-        import tomllib
-        from voice_hormones import HormoneProfile
-
-        selected = HormoneProfile.from_dict(tomllib.loads(p["hormonprofil_toml"]))
+        try:
+            raw = p.get("hormonprofil_toml")
+            if not isinstance(raw, str) or not raw.strip():
+                raise ValueError("Individuelles Profil fehlt.")
+            selected = HormoneProfile.from_dict(tomllib.loads(raw))
+            if selected.language != "de":
+                raise ValueError("Das individuelle Profil muss Deutsch verwenden.")
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
+            logging.getLogger(__name__).warning("Individuelles Hormonprofil ungültig. Gespräch startet mit dem Basisprofil.")
+            return Agent(instructions=base)
     else:
         selected = profiles[role]
     kit = install(selected, model="pipeline")

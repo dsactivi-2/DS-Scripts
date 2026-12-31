@@ -36,6 +36,9 @@ CURRENT = "planung/AKTUELL.md"
 def validate(data):
     if not isinstance(data, dict) or set(data) != set(FIELDS):
         raise ValueError("Benötigte Profilfelder: " + ", ".join(FIELDS))
+    choices = {str(i): kind for i, kind in enumerate(TYPES, 1)}
+    selection = str(data["kind"]).strip()
+    data = {**data, "kind": choices.get(selection, selection)}
     for k, v in data.items():
         if not isinstance(v, str) or not v.strip() or not v.isprintable() or len(v) > 2000:
             raise ValueError(f"{k}: Bitte einen einzeiligen Text mit maximal 2000 Zeichen angeben.")
@@ -52,8 +55,6 @@ def interview(old):
                 print(f"{number}. {name} – {hint}")
         default = old.get(key, "")
         answer = input(f"{question} [{default}] ").strip() or default
-        if key == "kind" and answer in ("1", "2", "3"):
-            answer = list(TYPES)[int(answer) - 1]
         answers[key] = answer
     return validate(answers)
 

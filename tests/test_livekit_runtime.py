@@ -61,3 +61,19 @@ class LiveKitRuntime(unittest.TestCase):
                         result = asyncio.run(fn(None, situation, "hoch", "synthetischer Test"))
                         self.assertTrue(result)
                         self.assertIn(situation, agent.instructions)
+
+    def test_worker_uses_base_instructions_for_damaged_optional_role(self):
+        profile = dict(id="probe", name="Lina", address="du", persona="Beratung",
+                       style="freundlich", product="Beispiel", goal="Beratung", knowledge="Testwissen",
+                       stt="deepgram/nova-3", llm="openai/gpt-4o-mini", tts="cartesia/sonic-3:test")
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = runpy.run_path(str(build(Path(tmp), profile) / "agent.py"))
+            for patch_data in (
+                {"gespraechsrolle": "unbekannt"}, {"gespraechsrolle": None}, {"gespraechsrolle": []},
+                {"gespraechsrolle": "individuell"}, {"gespraechsrolle": "individuell", "hormonprofil_toml": "["},
+                {"gespraechsrolle": "individuell", "hormonprofil_toml": "[meta]"},
+            ):
+                with self.subTest(data=patch_data), self.assertLogs(level="WARNING"):
+                    agent = worker["make_agent"](dict(profile, **patch_data))
+                    self.assertIn("Testwissen", agent.instructions)
+                    self.assertEqual(len(agent.tools), 0)

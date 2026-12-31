@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import tempfile
@@ -19,16 +20,24 @@ class WorkflowSelection(unittest.TestCase):
                 path.parent.mkdir(exist_ok=True, parents=True)
                 path.touch()
             (root / "scripts").mkdir()
-            (root / "scripts/workflow-templates.txt").write_text(template + "\n")
+            index = root / "scripts/workflow-templates.txt"
+            index.write_text("\n  \t\n " + template + "  \n")
             subprocess.run(["git", "init", "-q", root], check=True)
             subprocess.run(["git", "add", "."], cwd=root, check=True)
-            code = """import runpy, sys
-main = runpy.run_path(sys.argv[1])['main']
-main.__globals__['check'] = lambda cmd, paths: print([str(p) for p in paths])
-main()"""
-            output = subprocess.check_output([sys.executable, "-c", code, script], cwd=root, text=True)
-            self.assertIn(workflow, output)
-            self.assertIn(template, output)
-            self.assertIn(action, output)
-            self.assertNotIn(".pre-commit", output)
-            self.assertNotIn("examples/config.yml", output)
+            tools = root / "bin"
+            tools.mkdir()
+            for name in ("check-jsonschema", "ruff", "zizmor"):
+                stub = tools / name
+                stub.write_text('#!/bin/sh\nprintf "%s %s\\n" "$PWD" "$*"\n')
+                stub.chmod(0o755)
+            env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"])
+            for cwd in (root, root / "examples"):
+                output = subprocess.check_output([sys.executable, script], cwd=cwd, env=env, text=True)
+                self.assertIn(f"{root} --builtin-schema vendor.github-workflows {workflow} {template}", output)
+                self.assertIn(f"{root} --builtin-schema vendor.github-actions {action}", output)
+                self.assertNotIn(".pre-commit", output)
+                self.assertNotIn("examples/config.yml", output)
+            index.write_text(template + "\nfehlend.yml\n")
+            result = subprocess.run([sys.executable, script], cwd=root / "examples", env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("fehlend.yml", result.stderr)

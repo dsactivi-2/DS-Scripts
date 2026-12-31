@@ -1,4 +1,6 @@
-# Geführte Projektplanung · 1.1.0
+# Geführte Projektplanung · 1.1.3
+
+Im Interview und in der JSON-Antwortdatei wählt `kind` den Projekttyp. `1` entspricht Skript, `2` Workflow und `3` Dienst. JSON akzeptiert die Menünummer als Zahl oder Text und speichert den ausgeschriebenen Typ.
 
 Im Chat kannst du sagen „Plane mit engineering-init ein Projekt für meine täglichen Berichte“. Später genügt „Aktualisiere mit engineering-init-update die Planung: Die Berichte laufen jetzt auf unserem Server“. Der Agent bespricht Ziel, Alternativen, Werkzeuge und Abnahme mit dir. Das Terminal-Interview funktioniert auch allein mit Python 3.11 oder neuer unter Linux oder macOS.
 

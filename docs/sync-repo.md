@@ -9,3 +9,5 @@ Auf GitHub öffnet oder aktualisiert der Workflow bei Änderungen einen eigenen 
 Root-README, AGENTS.md, CLAUDE.md, SECURITY.md und Markdown-Policies unter policies/ erhalten einen markierten Inventarabschnitt, soweit vorhanden. Innerhalb von Entwicklungsplugins schaltet die eingecheckte Datei .codex-plugin/inventory.enabled den Abgleich der Agentenanleitungen, Skills, READMEs und Policies frei. Inhaltliche Sicherheitsregeln pflegt der Verantwortliche. Produktionsagenten erhalten keine neuen Skills. Bei neuen Projekten aus dem DS-Repo-Wizard werden Workflow und Inventarskript mitgeliefert. Bestehende Repositories brauchen eine eigene Aktivierung.
 
 Auch die Plugin-Kataloge selbst benötigen inventory.enabled neben der marketplace.json. Neue Projekte aus dem Repo-Wizard erhalten ausschließlich das Inventarskript und den Workflow.
+
+Der Abgleich liest und schreibt Markdown, Manifeste und Kataloge in UTF-8. Für ein aktiviertes Plugin müssen `name`, `description` und `version` im Codex-Manifest nichtleere Texte sein. Ein ungültiges Pflichtfeld wird vor dem Schreiben gemeldet. Bereits eingetragene Plugins ohne Markierung behalten ihre externe Katalogquelle.

@@ -1,6 +1,6 @@
 # Projektprüfung für DS-Scripts
 
-Plugin-Version 1.3.0. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
+Plugin-Version 1.3.1. Jede erfolgreiche Prüfung auf main speichert den eingecheckten Quellstand als ZIP mit vollständiger Git-Commit-ID und SHA-256-Prüfsumme. Download unter GitHub → Actions → Projektprüfung → Artifacts, solange die Aufbewahrungsfrist läuft. Jeder Git-Commit bleibt als eigener Stand adressierbar.
 
 ## Lokal ausführen
 

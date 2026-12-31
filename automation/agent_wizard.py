@@ -76,9 +76,12 @@ def build(root, profile):
     if profile.get("gespraechsrolle", "aus") != "aus":
         files[WHEEL] = (TEMPLATE / WHEEL).read_bytes()
         files["requirements.txt"] += f"\n./{WHEEL}\n".encode()
-        files["Dockerfile"] = files["Dockerfile"].replace(
-            b"COPY requirements.txt .", f"COPY requirements.txt {WHEEL} ./".encode()
+        files["Dockerfile"], count = re.subn(
+            rb"^COPY[ \t]+requirements\.txt[ \t]+\./?[ \t]*(?=\r?$)",
+            f"COPY requirements.txt {WHEEL} ./".encode(), files["Dockerfile"], flags=re.MULTILINE
         )
+        if count != 1:
+            raise ValueError("Dockerfile braucht genau eine COPY-Anweisung für requirements.txt und das Hormon-Wheel.")
     files["profile.json"] = (
         json.dumps(profile, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
     ).encode()
@@ -153,7 +156,9 @@ def main():
             source = args.hormonprofil
             if source is None and not p.get("hormonprofil_toml"):
                 source = Path(ask(None, "Pfad zur freigegebenen Hormonprofil-TOML"))
-            if source:
+            if source is not None:
+                if not source.is_file():
+                    raise ValueError("Hormonprofil muss eine vorhandene TOML-Datei sein.")
                 p["hormonprofil_toml"] = source.read_text(encoding="utf-8")
         else:
             p.pop("hormonprofil_toml", None)

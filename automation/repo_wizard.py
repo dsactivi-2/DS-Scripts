@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import tempfile
 from pathlib import Path
 from wizard_common import ask, event, execute, run
@@ -13,11 +14,34 @@ from wizard_common import ask, event, execute, run
 KIT = "94da86a4142644ce2307c4f56a0e4240912d9f18"
 PREVIOUS_KIT = "a130e0115ca5e161905e28990e8822531c38772e"
 FILES = {
-    "project-check.yml": ".github/workflows/project-check.yml",
-    "pr-recovery.yml": ".github/workflows/pr-recovery.yml",
-    "recover_pr.py": ".github/automation/recover_pr.py",
+    "repo-kit/project-check.yml": ".github/workflows/project-check.yml",
+    "repo-kit/pr-recovery.yml": ".github/workflows/pr-recovery.yml",
+    "repo-kit/recover_pr.py": ".github/automation/recover_pr.py",
+    "scripts/sync_repo.py": "scripts/sync_repo.py",
+    ".github/workflows/inventory.yml": ".github/workflows/inventory.yml",
 }
 RULE_NAME = "DS Wizard – main"
+
+
+def install_kit(kit, target):
+    for src, dest in FILES.items():
+        path = target / dest
+        if any(parent.is_symlink() for parent in path.parents):
+            raise ValueError(f"Unsicheres Vorlagenziel: {dest}")
+        try:
+            content = subprocess.check_output(["git", "show", f"{KIT}:{src}"], cwd=kit)
+        except subprocess.CalledProcessError as exc:
+            raise ValueError(f"Vorlage {src} fehlt im Kit {KIT}.") from exc
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as f:
+            f.write(content)
+
+
+def validate_marker(marker, repo):
+    if marker == {"repo": repo, "kit": PREVIOUS_KIT}:
+        raise ValueError(f"Älteres Repo-Kit erkannt. Vor --resume die Vorlagen und den Marker auf {KIT} aktualisieren.")
+    if marker != {"repo": repo, "kit": KIT}:
+        raise ValueError("Kein passender Wizard-Marker auf main.")
 
 
 def rules():
@@ -146,29 +170,7 @@ def main():
                 run(["git", "branch", "-M", "main"], cwd=target)
             else:
                 run(["git", "init", "-b", "main", str(target)])
-            for src, dest in FILES.items():
-                path = target / dest
-                if any(parent.is_symlink() for parent in path.parents):
-                    raise ValueError(f"Unsicheres Vorlagenziel: {dest}")
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open("x") as f:
-                    print(
-                        run(
-                            ["git", "show", f"{KIT}:repo-kit/{src}"],
-                            cwd=kit,
-                            capture=True,
-                        ),
-                        file=f,
-                    )
-            inventory_files = ["scripts/sync_repo.py", ".github/workflows/inventory.yml"]
-            source_root = Path(__file__).resolve().parents[1]
-            for rel in inventory_files:
-                path = target / rel
-                if any(parent.is_symlink() for parent in path.parents):
-                    raise ValueError(f"Unsicheres Inventarziel: {rel}")
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open("xb") as f:
-                    f.write((source_root / rel).read_bytes())
+            install_kit(kit, target)
             if not (target / "README.md").exists():
                 with (target / "README.md").open("x") as f:
                     print("# " + repo.split("/")[-1], file=f)
@@ -183,7 +185,6 @@ def main():
                     "add",
                     "--",
                     *FILES.values(),
-                    *inventory_files,
                     "README.md",
                     ".github/project-test.sh",
                     ".github/ds-wizard.json",
@@ -229,6 +230,7 @@ def main():
         if not refs:
             with tempfile.TemporaryDirectory() as tmp:
                 run(["git", "clone", "-b", "main", str(bundle.resolve()), tmp])
+                validate_marker(json.loads((Path(tmp) / ".github/ds-wizard.json").read_text(encoding="utf-8")), repo)
                 run(
                     [
                         "git",
@@ -243,10 +245,7 @@ def main():
                     cwd=tmp,
                 )
     marker = api(root + "/contents/.github/ds-wizard.json?ref=main")
-    if json.loads(base64.b64decode(marker["content"])) not in (
-        {"repo": repo, "kit": KIT}, {"repo": repo, "kit": PREVIOUS_KIT}
-    ):
-        raise ValueError("Kein passender Wizard-Marker auf main.")
+    validate_marker(json.loads(base64.b64decode(marker["content"])), repo)
     if api(root)["default_branch"] != "main":
         api(root, {"default_branch": "main"}, method="PATCH")
     event(

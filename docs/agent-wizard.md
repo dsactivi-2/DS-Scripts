@@ -1,4 +1,4 @@
-# Agenten-Wizard · Version 1
+# Agenten-Wizard · Version 1.3.1
 
 Start unter Linux/macOS mit Python 3.11+: `python3 automation/wizard.py`.
 Für Login und Veröffentlichung ist die offizielle LiveKit-CLI (lk) mit Zugriff
@@ -48,6 +48,8 @@ liegt standardmäßig unter ~/.ds-wizard/events.jsonl. Das Entfernen lokaler Bui
 beendet keinen bereits bei LiveKit laufenden Agenten.
 
 ## Gesprächslage pro Agent
+
+Das Containerimage nutzt Python 3.13 für das mitgelieferte Hormon-Wheel und das Silero-Sprachaktivitätsmodell. Beim Bau einer aktiven Gesprächsrolle prüft der Wizard, ob der Dockerfile das Wheel an der vorgesehenen Stelle kopiert. Bei einem später beschädigten Rollenfeld oder individuellen TOML-Inhalt meldet der Worker die Ursache im Log und führt das Gespräch mit den Grundanweisungen und dem Produktwissen.
 
 Beim Anlegen oder Bearbeiten mit `--gespraechsrolle verkauf`, `support` oder `recruiting` das deutsche Fachprofil auswählen. Ohne Angabe bleibt bei bestehenden Profilen die bisherige Einstellung erhalten. Mit `aus` entsteht ein Worker ohne Hormon-Tool. Im Interview erscheint die gleiche Auswahl. Die Rolle steuert Hinweise zur Gesprächsführung. Persona, Produktwissen, erlaubte Aktionen und Anrede weiterhin im jeweiligen Agentenprofil festlegen. Support benötigt zusätzlich seine eigenen freigegebenen Problemlösungen oder Eskalationswege. Jeder Anruf startet mit einem eigenen Zustand.
 

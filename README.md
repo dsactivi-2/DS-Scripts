@@ -37,7 +37,7 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 
 ## Downloads und Übergabe
 
-[ZIP-Pakete und Prüfsummen](https://github.com/dsactivi-2/DS-Scripts/tree/main/downloads) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)
+[ZIP-Pakete und Prüfsummen dieses Stands](downloads/README.md) · [Projektstand und offene Betriebsprüfungen](docs/wizard-status.md)
 
 ## Lokale Prüfwerkzeuge
 

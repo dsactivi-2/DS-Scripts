@@ -1,4 +1,4 @@
-# Engineering-Agent 1.1.1
+# Engineering-Agent 1.1.3
 
 Das Plugin unter `plugins/ds-engineering` enthält den Agenten, fünf aufgabenbezogene Skills, das Python-Werkzeug und eine Betriebsreferenz. Der Agent erstellt und prüft Code anhand der vorhandenen Projektregeln. Das Werkzeug funktioniert zusätzlich direkt aus der Shell.
 
@@ -12,6 +12,8 @@ python3 plugins/ds-engineering/tools/engineering.py plugin plugins/ds-engineerin
 python3 plugins/ds-engineering/tools/engineering.py verify .
 python3 plugins/ds-engineering/tools/engineering.py preflight
 ```
+
+Die Plugin-Prüfung liest beide `plugin.json`-Dateien und die `SKILL.md`-Anleitungen in UTF-8, auch in einer Shell mit der Spracheinstellung `LC_ALL=C`. Das Feld `description` unterstützt mehrzeilige YAML-Texte einschließlich der Blockschreibweisen `|` und `>`.
 
 Für Claude Code lässt sich der lokale Client mit `claude --plugin-dir ./plugins/ds-engineering` starten. Für Codex stehen die fünf Skills über das Plugin im lokalen Marketplace des Repositorys bereit. Der Skill engineering-development deckt Python, Shell, Workflows und Entwicklung ab, engineering-server begleitet Einrichtung und Betrieb und engineering-plugin unterstützt die Pflege weiterer Plugins. In Claude Code steht zusätzlich der Agent unter agents/engineering.md bereit.
 

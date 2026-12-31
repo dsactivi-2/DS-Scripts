@@ -17,6 +17,9 @@ done
 restic snapshots >/dev/null
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
+if [[ -n ${BACKUP_SQLITE:-} && $BACKUP_SQLITE != /* ]]; then
+  BACKUP_SQLITE="$PWD/$BACKUP_SQLITE"
+fi
 cd "$work"
 dpkg-query -W > packages.tsv
 if [[ ${BACKUP_POSTGRES:-no} == yes ]]; then
@@ -27,12 +30,14 @@ if [[ ${BACKUP_MYSQL:-no} == yes ]]; then
 fi
 if [[ -n ${BACKUP_SQLITE:-} ]]; then
   python3 - "$BACKUP_SQLITE" <<'PY'
-import sqlite3, sys
+from contextlib import closing
 from pathlib import Path
-source = sqlite3.connect(Path(sys.argv[1]).resolve().as_uri() + "?mode=ro", uri=True)
-with sqlite3.connect("memory.sqlite") as target:
+import sqlite3
+import sys
+
+uri = Path(sys.argv[1]).resolve().as_uri() + "?mode=ro"
+with closing(sqlite3.connect(uri, uri=True)) as source, closing(sqlite3.connect("memory.sqlite")) as target:
     source.backup(target)
-source.close()
 PY
 fi
 restic backup --tag ds-devops -- "${paths[@]}" .

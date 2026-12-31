@@ -48,8 +48,36 @@ def verify(directory):
     print(json.dumps({"repository": str(root), "syntax_checks": count}))
 
 
+def validate_skill(skill):
+    lines = skill.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        raise ValueError(f"Frontmatter fehlt in {skill}")
+    boundary = lines.index("---", 1)
+    fields = {}
+    active = None
+    for line in lines[1:boundary]:
+        if not line.strip() or line.startswith("#"):
+            continue
+        if line.startswith(" "):
+            if active == "description":
+                fields[active].append(line.strip())
+            continue
+        key, colon, value = line.partition(":")
+        active = key if colon else None
+        if active in {"name", "description"}:
+            if active in fields:
+                raise ValueError(f"Doppeltes Skill-Feld '{active}' in {skill}")
+            fields[active] = [value.strip()]
+    description = fields.get("description", [])
+    if description and re.fullmatch(r"[|>](?:[1-9][+-]?|[+-][1-9]?)?(?:\s+#.*)?", description[0]):
+        description = description[1:]
+    if (fields.get("name") != [skill.parent.name] or not any(description)
+            or not any(line.strip() for line in lines[boundary + 1:])):
+        raise ValueError(f"Skill-Metadaten oder Anweisungen fehlen in {skill}")
+
+
 def plugin(directory):
-    codex, claude = [json.loads((directory / folder / "plugin.json").read_text())
+    codex, claude = [json.loads((directory / folder / "plugin.json").read_text(encoding="utf-8"))
                     for folder in (".codex-plugin", ".claude-plugin")]
     for key in ("name", "description", "version"):
         if not codex.get(key) or codex[key] != claude.get(key):
@@ -60,14 +88,7 @@ def plugin(directory):
     if not skills:
         raise ValueError("Keine Skills gefunden.")
     for skill in skills:
-        lines = skill.read_text().splitlines()
-        if not lines or lines[0] != "---" or "---" not in lines[1:]:
-            raise ValueError(f"Frontmatter fehlt in {skill}")
-        boundary = lines.index("---", 1)
-        fields = dict(line.split(": ", 1) for line in lines[1:boundary] if ": " in line)
-        if (fields.get("name") != skill.parent.name or not fields.get("description")
-                or not any(line.strip() for line in lines[boundary + 1:])):
-            raise ValueError(f"Skill-Metadaten oder Anweisungen fehlen in {skill}")
+        validate_skill(skill)
     print(json.dumps({"name": codex["name"], "version": codex["version"], "skills": len(skills)}))
 
 

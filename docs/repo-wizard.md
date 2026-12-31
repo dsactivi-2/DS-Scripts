@@ -1,4 +1,4 @@
-# Repo-Wizard · Version 1
+# Repo-Wizard · Version 1.3.1
 
 Start mit Python 3.11+, Git und GitHub CLI: `python3 automation/wizard.py`.
 Der Login erfolgt im GitHub-Browserdialog. Der Benutzer braucht Repository-Erstellung,
@@ -33,6 +33,8 @@ ihn offen. Allgemeine Logikfehler und inhaltliche Mergekonflikte erfordern ein R
 Ein bereits geschlossener PR kann in GitHub wieder geöffnet werden.
 
 ## Diagnose und Rücknahme
+
+Workflows, Reparaturskript und Inventar stammen gemeinsam aus dem im Wizard festgelegten Commit von `my_workflows`. Bei einem älteren Eintrag in `.github/ds-wizard.json` hält `--resume` vor Änderungen an Variablen und Branchschutz an. Übernimm zum Aktualisieren die fünf in `automation/repo_wizard.py` unter `FILES` aufgeführten Vorlagen aus dem gemeldeten Kit-Commit. Prüfe die Änderungen im Zielrepository, aktualisiere `kit` im Marker im selben Commit und starte nach der Übernahme auf `main` erneut mit `--resume`.
 
 Meldungen stehen im Terminal und als Ereignisse in ~/.ds-wizard/events.jsonl
 (DS_WIZARD_LOG_DIR überschreibt den Logordner). Externe CLI-Diagnosen bleiben im Terminal.

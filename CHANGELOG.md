@@ -1,5 +1,11 @@
 # Changelog
 
+## Wizards 1.3.1, Engineering 1.1.3 und DevOps 1.0.3
+
+Die Sprachvorlage baut mit Python 3.13. Der Agenten-Wizard erkennt eine fehlende Wheel-Kopieranweisung. Bei beschädigten optionalen Rollen- oder Profildaten protokolliert der Worker einen Hinweis und verwendet die Grundanweisungen des Agenten. Der Repo-Wizard installiert alle fünf Vorlagendateien bytegenau aus dem festgelegten Git-Commit und prüft den Kit-Stand vor der Wiederaufnahme.
+
+Die Workflowprüfung erfasst aus Unterordnern dasselbe Repository und ignoriert Leerzeilen im Vorlagenindex. Die Projektplanung akzeptiert Menünummern in JSON. Engineering und Inventarabgleich lesen deutsche Texte in UTF-8. Die K3s-Prüfung wertet YAML und Ergänzungsdateien aus und vergleicht den installierten Release-Tag. Restic übernimmt relative SQLite-Quellen vom Startverzeichnis. Der Host-Assistent validiert fail2ban-Regeln vor der Installation.
+
 ## [Unreleased]
 
 ### Added
