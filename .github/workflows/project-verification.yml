@@ -1,0 +1,47 @@
+name: Projektprüfung
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verification-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Wizard-Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Tests ausführen und leere oder vollständig übersprungene Suite ablehnen
+        shell: python
+        run: |
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("tests")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+              raise SystemExit("Mindestens ein ausgeführter Test und keine Fehler erforderlich.")
+
+  gate:
+    name: DS Gesamtprüfung
+    if: ${{ always() }}
+    needs: [verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Alle Pflichtjobs müssen erfolgreich sein
+        env:
+          VERIFY: ${{ needs.verify.result }}
+        run: |
+          echo "verify=$VERIFY"
+          [[ "$VERIFY" == success ]]
