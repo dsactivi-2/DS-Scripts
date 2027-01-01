@@ -7,10 +7,12 @@ import json
 import os
 import re
 import tempfile
+import sys
 from pathlib import Path
 from wizard_common import ask, event, execute, run
 
 KIT = "a130e0115ca5e161905e28990e8822531c38772e"
+LABEL_KIT = "7320698b0f6c15965f8994f262dfe2e3ac0305c9"
 FILES = {
     "project-check.yml": ".github/workflows/project-check.yml",
     "pr-recovery.yml": ".github/workflows/pr-recovery.yml",
@@ -79,6 +81,19 @@ def contains_rule(actual, expected):
     return actual == expected
 
 
+def sync_labels(repo, apply):
+    """Fetch just the audited label tool and manifest at an immutable revision."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for name in ("scripts/setup_labels.py", "config/labels.yml"):
+            path = root / name
+            path.parent.mkdir()
+            content = api(f"repos/dsactivi-2/my_workflows/contents/{name}?ref={LABEL_KIT}")
+            path.write_bytes(base64.b64decode(content["content"]))
+        cmd = [sys.executable, "-I", str(root / "scripts/setup_labels.py"), "--repo", repo]
+        run(cmd + (["--apply"] if apply else []))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo", help="OWNER/NAME")
@@ -93,6 +108,9 @@ def main():
     p.add_argument(
         "--policy", choices=["repair-close", "repair-open"], default="repair-close"
     )
+    labels = p.add_mutually_exclusive_group()
+    labels.add_argument("--with-labels", action="store_true", help="Agentenlabels nach Einrichtung abgleichen")
+    labels.add_argument("--labels-only", action="store_true", help="Nur Labels eines bestehenden Repos abgleichen")
     p.add_argument("--apply", action="store_true")
     p.add_argument("--login", action="store_true")
     p.add_argument(
@@ -106,6 +124,13 @@ def main():
     repo = ask(a.repo, "GitHub-Repository (Owner/Name)")
     if not re.fullmatch(r"[\w-]+/[A-Za-z0-9][\w.-]*", repo, re.ASCII):
         raise ValueError("Repository muss Owner/Name sein.")
+    if a.labels_only:
+        if a.resume or a.source or a.test:
+            p.error("--labels-only ist nur für den Label-Abgleich bestimmt")
+        sync_labels(repo, a.apply)
+        return
+    if a.with_labels:
+        print("Agentenlabels nach Einrichtung abgleichen, Version", LABEL_KIT)
     test = ask(a.test, "Projekt-Testbefehl") if not a.resume else ""
     event(f"Plan für {repo}: privat, main, Pflichtcheck, {a.policy}.")
     if not a.apply:
@@ -262,6 +287,8 @@ def main():
         actual = api(root + "/rulesets", rules())
     if actual.get("enforcement") != "active":
         raise ValueError("GitHub bestätigt kein aktives Ruleset.")
+    if a.with_labels:
+        sync_labels(repo, True)
     event(f"Eingerichtet: https://github.com/{repo} – Ruleset {actual['id']}.")
     print("Für automatische Format-Commits: gh secret set PR_REPAIR_TOKEN --repo", repo)
 
