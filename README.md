@@ -9,6 +9,8 @@ Zentrale, versionierte Sammlung für Denis’ Skripte und Userscripts – an ein
 - **Dokumentation:** jedes Skript hat eine eigene Beschreibung: Zweck, Installation, Bedienung, Grenzen und mögliche Risiken.
 - **Sicherheit:** keine Secrets, Tokens, Zugangsdaten oder echten personenbezogenen Daten im Repo.
 
+[Codex-Pilot mit Issue-Kommandos und Agentenlabels](docs/agent-runner.md)
+
 ## Struktur
 
 | Pfad | Inhalt |

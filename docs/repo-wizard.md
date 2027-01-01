@@ -43,3 +43,14 @@ ein bereits existierendes fremdes Repo wird nicht übernommen. Bei Konflikten mi
 bestehenden Vorlagendateien bricht die Einrichtung vor der Repo-Erstellung ab.
 Zur Rücknahme das erzeugte Ruleset und die zwei Workflows gezielt deaktivieren.
 Repository-Löschung ist eine gesonderte manuelle Entscheidung.
+
+## Agentenlabels · AP 02
+
+Mit Python 3.11+, GitHub CLI und Zugriff auf das Zielrepo lässt sich der Stand aus dem versionierten Hub übernehmen.
+
+```bash
+python3 automation/repo_wizard.py --repo OWNER/REPO --labels-only
+python3 automation/repo_wizard.py --repo OWNER/REPO --labels-only --apply
+```
+
+Die erste Variante zeigt die Änderungen. Die zweite erstellt fehlende Labels und gleicht Farbe und Beschreibung der verwalteten Labels ab. Fremde Labels und Issue-Zuordnungen bleiben bestehen. Bei Neueinrichtung optional --with-labels ergänzen. Der Schalter aktiviert keinen Dispatcher. Vorherige Farben und Beschreibungen bei Bedarf vorab sichern und über die Label-Verwaltung zurücksetzen. Details im [Pilotbetrieb](agent-runner.md).
